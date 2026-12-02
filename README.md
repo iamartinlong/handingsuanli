@@ -62,3 +62,18 @@ npx serve .
 ## 内容来源
 
 文案整理自《汉鼎算力公司介绍.pdf》，围绕三条业务线（AI 算力整机、本地化私有部署、边缘智能终端）与 4 步交付流程展开。配图为 AI 生成渲染图。
+
+## 文档知识库
+
+`docs/` 沉淀了内容规范、设计系统、结构交互、素材、Hero 方案、v2 风格、验证与部署方法，供二次开发复用：
+
+- [文档索引](docs/README.md) — 9 篇文档导航与页面/分支速查
+- [内容源与文案规范](docs/01-content-source.md) — PDF 来源、10 区块文案、硬约束
+- [设计系统](docs/02-design-system.md) — 主线 token、配色、字体、组件
+- [页面结构与交互](docs/03-page-structure.md) — 锚点、弹层、Tab、响应式
+- [素材规范](docs/04-assets.md) — 5 张渲染图、构图约束、去水印
+- [Hero 背景与动效](docs/05-hero-variants.md) — 8 套可切换方案
+- [四套 v2 设计](docs/06-v2-designs.md) — editorial / brutal / scroll / glass
+- [验证方法](docs/07-validation.md) — 静态校验、CDP 实测、常见误报
+- [部署与推送](docs/08-deployment.md) — GitHub Pages、Gitea、凭据、API 回退
+- [决策记录](docs/09-decision-log.md) — 关键取舍的时间线与理由
