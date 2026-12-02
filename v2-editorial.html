@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉鼎算力 · HANDING COMPUTE</title>
+<meta name="description" content="汉鼎算力：AI 算力整机 · 本地化私有部署 · 边缘智能终端。把大模型算力落到每一间工作室和每一家门店。">
+<script>
+  (function(){try{var t=localStorage.getItem('v2-theme-editorial');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.classList.add('js');})();
+</script>
+<style>
+:root{
+  --bg:#F4F1EA; --paper:#FCFAF5; --ink:#141414; --ink-soft:#55514A;
+  --line:#141414; --line-soft:rgba(20,20,20,.18);
+  --accent:#0E6E60; --grain:.05; --shadow:8px 8px 0 var(--line);
+  --sans:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --serif:Georgia,"Times New Roman","Songti SC","SimSun",serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#14110F; --paper:#1E1A16; --ink:#F4F1EA; --ink-soft:#B7B0A4;
+  --line:#F4F1EA; --line-soft:rgba(244,241,234,.22);
+  --accent:#63D2BC; --grain:.07; --shadow:8px 8px 0 var(--line);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+::selection{background:var(--accent);color:var(--paper)}
+.wrap{width:min(100% - 56px,1320px);margin-inline:auto}
+.grain{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:var(--grain);background-image:url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px 180px}
+
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:0;z-index:200;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-inner{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.brand-cn{font-size:22px;font-weight:900;letter-spacing:-.05em;white-space:nowrap}
+.brand-en{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--ink-soft);white-space:nowrap}
+.nav-links{display:flex;align-items:center;gap:26px}
+.nav-links a{font-size:13px;font-weight:600;position:relative;padding:6px 0}
+.nav-links a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--accent);transition:right .25s ease}
+.nav-links a:hover::after{right:0}
+.nav-cta{border:1px solid var(--line);padding:9px 16px;font-size:13px;font-weight:700;background:transparent;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
+.nav-cta:hover{background:var(--ink);color:var(--bg)}
+.nav-tools{display:flex;align-items:center;gap:12px}
+.theme-btn{border:1px solid var(--line);background:transparent;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;font-size:15px;line-height:1;flex:none}
+.theme-btn:hover{background:var(--ink);color:var(--bg)}
+.hamburger{display:none;border:1px solid var(--line);background:transparent;width:38px;height:36px;cursor:pointer;font-size:18px;line-height:1}
+.mobile-menu{border-top:1px solid var(--line);background:var(--bg);padding:8px 0 20px}
+.mobile-menu[hidden]{display:none}
+.mobile-menu a{display:block;padding:13px 0;border-bottom:1px solid var(--line-soft);font-weight:700;font-size:16px}
+.mobile-menu .nav-cta{margin-top:18px;width:100%;text-align:center}
+
+/* ---------- SHARED ---------- */
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:7px;height:7px;background:var(--accent);flex:none}
+.section{padding:clamp(72px,9vw,132px) 0}
+.section--tight{padding-top:0}
+.sec-head{position:relative;border-top:1px solid var(--line);padding-top:22px;margin-bottom:clamp(40px,5vw,72px)}
+.sec-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.sec-kicker b{color:var(--accent);font-weight:700}
+.sec-watermark{position:absolute;right:-6px;top:-26px;font-size:clamp(110px,17vw,240px);font-weight:900;letter-spacing:-.09em;line-height:.8;color:var(--ink);opacity:.05;pointer-events:none;user-select:none}
+.sec-title{position:relative;z-index:1;font-size:clamp(30px,4.4vw,62px);font-weight:800;letter-spacing:-.045em;line-height:1.1;max-width:24ch;margin:26px 0 0}
+.sec-desc{max-width:660px;margin:20px 0 0;color:var(--ink-soft);font-size:14px;line-height:1.95}
+.plate{margin:0;border:2px solid var(--line);background:var(--paper)}
+.plate-media{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--paper)}
+.plate-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.plate figcaption{font-family:var(--mono);font-size:10px;letter-spacing:.07em;padding:10px 13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);padding:14px 22px;font-size:13px;font-weight:800;letter-spacing:.02em;background:transparent;cursor:pointer;transition:transform .2s ease,background .2s ease,color .2s ease}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--line)}
+.btn--solid{background:var(--ink);color:var(--bg)}
+.btn--solid:hover{background:var(--accent);color:var(--paper)}
+.btn span{font-family:var(--mono);font-size:14px}
+.js .reveal{opacity:0;transform:translateY(26px)}
+.reveal{transition:opacity .7s ease,transform .7s ease}
+.reveal.is-in{opacity:1;transform:none}
+
+/* ---------- 01 HERO ---------- */
+.hero{padding:clamp(60px,7vw,104px) 0 0;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:clamp(32px,5vw,72px);align-items:end}
+.hero-title{font-size:clamp(52px,8.5vw,132px);font-weight:900;letter-spacing:-.055em;line-height:.95;margin:30px 0 0}
+.hero-title .line{display:block;overflow:hidden;padding-bottom:.04em}
+.hero-title .line>span{display:block;transition:clip-path .95s cubic-bezier(.16,1,.3,1),transform .95s cubic-bezier(.16,1,.3,1)}
+.js .hero-title .line>span{clip-path:inset(0 0 105% 0);transform:translateY(18px)}
+.hero-title .line.is-in>span{clip-path:inset(0 0 0 0);transform:none}
+.hero-title .line:nth-child(2)>span{transition-delay:.08s}
+.hero-title .line:nth-child(3)>span{transition-delay:.16s}
+.hero-title .line:nth-child(4)>span{transition-delay:.24s}
+.hero-title em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.03em}
+.hero-side{border-left:1px solid var(--line);padding-left:clamp(20px,2.4vw,34px)}
+.hero-side .eyebrow{margin-bottom:26px}
+.hero-sub{font-size:15px;font-weight:800;line-height:1.7}
+.hero-desc{margin:18px 0 0;color:var(--ink-soft);font-size:13.5px;line-height:1.95}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero-figure{margin-top:clamp(48px,6vw,84px)}
+.hero-figure .plate-media{aspect-ratio:16/7}
+.hero-figure .plate-media img{object-position:center 42%}
+.hero-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 2px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink-soft)}
+
+/* ---------- 02 STATS ---------- */
+.stats-outer{padding:0 0 clamp(60px,7vw,100px)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:clamp(28px,3.4vw,52px) clamp(18px,2.6vw,40px);border-right:1px solid var(--line);min-width:0}
+.stat:last-child{border-right:0}
+.stat-num{font-size:clamp(70px,9vw,132px);font-weight:900;letter-spacing:-.07em;line-height:.9;display:block;white-space:nowrap}
+.stat-num sup{font-size:.28em;vertical-align:super;letter-spacing:-.02em;margin-left:.12em;font-weight:800}
+.stat-label{font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--ink-soft);border-top:1px solid var(--line-soft);padding-top:14px;margin-top:22px}
+
+/* ---------- 03 MANIFESTO ---------- */
+.manifesto-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.75fr);gap:clamp(32px,6vw,90px);align-items:end}
+.manifesto-quote{font-size:clamp(34px,5.2vw,74px);font-weight:800;letter-spacing:-.05em;line-height:1.12;margin:0;max-width:22ch}
+.manifesto-quote em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.035em}
+.manifesto-note{border-top:1px solid var(--line);padding-top:22px;font-size:13.5px;line-height:2;color:var(--ink-soft)}
+
+/* ---------- 04 BUSINESS CARDS ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.card{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0;background:var(--bg)}
+.card-media{position:relative;aspect-ratio:3/2;overflow:hidden;border-bottom:1px solid var(--line);background:var(--paper)}
+.card-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s cubic-bezier(.16,1,.3,1)}
+.card:hover .card-media img,.card:focus-within .card-media img{transform:scale(1.045)}
+.card-body{padding:clamp(20px,2.2vw,30px)}
+.card-idx{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent)}
+.card-title{font-size:clamp(20px,2vw,27px);font-weight:800;letter-spacing:-.04em;margin:12px 0 0}
+.card-desc{font-size:13px;line-height:1.9;color:var(--ink-soft);margin:12px 0 0}
+.card-open{margin-top:22px;padding-top:13px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:10px;letter-spacing:.08em;display:flex;justify-content:space-between}
+.card-hit{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;padding:0}
+.card-hit:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+
+/* ---------- STEPS / SPLIT ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,5vw,76px);align-items:start}
+.split--flip .split-media{order:2}
+.steps{border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:64px minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(12px,1.8vw,26px);padding:26px 0;border-bottom:1px solid var(--line);align-items:start}
+.step-num{font-family:var(--mono);font-size:12px;color:var(--accent);padding-top:5px;white-space:nowrap}
+.step-num:empty::after{content:"—"}
+.step-name{font-size:clamp(17px,1.5vw,22px);font-weight:800;letter-spacing:-.035em;line-height:1.45}
+.step-text{font-size:13px;line-height:1.95;color:var(--ink-soft)}
+.footnote{font-family:var(--mono);font-size:10.5px;line-height:1.9;color:var(--ink-soft);border-left:2px solid var(--accent);padding-left:14px;margin-top:30px;max-width:760px}
+
+/* ---------- 08 TABS ---------- */
+.tablist{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tablist::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;border-right:1px solid var(--line);background:transparent;padding:17px 24px;font-size:14px;font-weight:800;letter-spacing:-.01em;cursor:pointer;color:var(--ink-soft);white-space:nowrap;position:relative}
+.tab:first-child{border-left:1px solid var(--line)}
+.tab[aria-selected="true"]{color:var(--ink);background:var(--paper)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.tabpanel{padding-top:clamp(32px,4vw,56px)}
+.tabpanel[hidden]{display:none}
+.tab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:start}
+.facts{border-top:1px solid var(--line)}
+.fact{padding:22px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.fact dt{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em;padding-top:3px}
+.fact dd{margin:0;font-size:13.5px;line-height:1.95;color:var(--ink-soft)}
+.tab-grid--wide{grid-template-columns:1fr}
+.tab-grid--wide .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.tab-grid--wide .fact{display:block;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 22px}
+.tab-grid--wide .fact dt{margin-bottom:14px}
+.tab-grid--wide .fact dd{font-size:13px}
+
+/* ---------- 10 CTA / FOOTER ---------- */
+.cta{border-top:1px solid var(--line);padding-top:clamp(60px,7vw,110px)}
+.cta-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr);gap:clamp(36px,6vw,90px);align-items:end}
+.cta-title{font-size:clamp(46px,7.6vw,112px);font-weight:900;letter-spacing:-.055em;line-height:.98;margin:0}
+.cta-title em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.035em}
+.cta-desc{font-size:14px;line-height:2;color:var(--ink-soft)}
+.cta-actions{margin-top:28px}
+.placeholder{font-family:var(--mono);font-size:11px;color:var(--ink-soft);border:1px dashed var(--line-soft);padding:13px 15px;margin-top:30px;display:inline-block;max-width:100%}
+.footer{margin-top:clamp(72px,9vw,130px);border-top:1px solid var(--line);padding:28px 0 38px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-soft)}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(18,15,12,.74)}
+.modal-panel{position:relative;z-index:1;width:min(100%,880px);max-height:min(88vh,920px);overflow:auto;background:var(--paper);border:2px solid var(--line);box-shadow:var(--shadow);padding:clamp(22px,3.6vw,46px)}
+.modal-close{position:absolute;top:0;right:0;width:46px;height:46px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;cursor:pointer;font-size:22px;line-height:1;z-index:2}
+.modal-close:hover{background:var(--ink);color:var(--bg)}
+.modal-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--accent);margin:0 60px 0 0}
+.modal-title{font-size:clamp(34px,5vw,64px);font-weight:900;letter-spacing:-.05em;line-height:1.05;margin:16px 0 26px}
+.modal-plate .plate-media{aspect-ratio:2.2/1}
+.modal-desc{font-size:14px;line-height:2;color:var(--ink-soft);margin:26px 0 0;max-width:70ch}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:30px}
+.spec{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:17px 18px;display:flex;gap:16px;align-items:baseline;min-width:0}
+.spec b{font-family:var(--mono);font-size:10px;color:var(--accent);min-width:34px;flex:none}
+.spec span{font-size:13px;font-weight:700;line-height:1.6}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1020px){
+  .nav-links{gap:16px}
+  .nav-links a{font-size:12px}
+  .step{grid-template-columns:48px minmax(0,.85fr) minmax(0,1.15fr)}
+}
+@media (max-width:860px){
+  .nav-links,.nav-inner>.nav-cta{display:none}
+  .hamburger{display:block}
+  .hero-grid,.manifesto-grid,.split,.cta-grid{grid-template-columns:1fr;align-items:start}
+  .hero-side{border-left:0;border-top:1px solid var(--line);padding:24px 0 0}
+  .split--flip .split-media{order:0}
+  .cards{grid-template-columns:1fr}
+  .tab-grid{grid-template-columns:1fr}
+  .tab-grid--wide .facts{grid-template-columns:1fr}
+  .card-media{aspect-ratio:16/8}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px solid var(--line)}
+  .stat:last-child{border-bottom:0}
+  .stat-num{font-size:clamp(64px,14vw,96px)}
+}
+@media (max-width:600px){
+  .wrap{width:min(100% - 36px,1320px)}
+  .nav-inner{height:64px}
+  .brand-cn{font-size:19px}
+  .brand-en{display:none}
+  .hero-title{font-size:clamp(42px,11.5vw,54px)}
+  .hero-figure .plate-media{aspect-ratio:4/3}
+  .hero-figure .plate-media img{object-position:center}
+  .sec-watermark{font-size:110px;top:-18px}
+  .step{grid-template-columns:1fr;gap:8px;padding:20px 0}
+  .step-num{padding-top:0}
+  .fact{grid-template-columns:1fr;gap:8px}
+  .tablist{flex-direction:column}
+  .tab{width:100%;text-align:left;border-right:0;border-bottom:1px solid var(--line)}
+  .tab:first-child{border-left:0}
+  .tab[aria-selected="true"]::after{left:auto;right:0;top:0;bottom:0;width:3px;height:auto}
+  .specs{grid-template-columns:1fr}
+  .cta-title{font-size:clamp(42px,12vw,64px)}
+  .modal-panel{max-height:92vh;box-shadow:5px 5px 0 var(--line)}
+  .modal-plate .plate-media{aspect-ratio:3/2}
+  .footer{font-size:9.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .reveal{opacity:1!important;transform:none!important}
+  .js .hero-title .line>span{clip-path:none!important;transform:none!important}
+  .card:hover .card-media img,.card:focus-within .card-media img{transform:none}
+  .btn:hover{transform:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="汉鼎算力 首页">
+      <span class="brand-cn">汉鼎算力</span>
+      <span class="brand-en">HANDING COMPUTE</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#business">业务</a>
+      <a href="#machine">整机</a>
+      <a href="#deploy">部署</a>
+      <a href="#edge">边缘</a>
+      <a href="#scenario">场景</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <div class="nav-tools">
+      <button class="theme-btn" id="theme-btn" type="button" aria-label="切换深浅主题" title="切换主题">◐</button>
+      <button class="nav-cta" id="nav-cta" type="button">预约方案</button>
+      <button class="hamburger" id="hamburger" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">≡</button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <div class="wrap">
+      <a href="#business">业务</a>
+      <a href="#machine">整机</a>
+      <a href="#deploy">部署</a>
+      <a href="#edge">边缘</a>
+      <a href="#scenario">场景</a>
+      <a href="#contact">联系</a>
+      <button class="nav-cta" type="button" data-cta>预约方案</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 01 HERO -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">AI 算力 · 本地化落地</p>
+        <h1 class="hero-title" id="hero-title">
+          <span class="line"><span>把大模型<em>算力</em></span></span>
+          <span class="line"><span>落到每一间</span></span>
+          <span class="line"><span><em>工作室</em>和每一家</span></span>
+          <span class="line"><span><em>门店</em></span></span>
+        </h1>
+      </div>
+      <aside class="hero-side">
+        <p class="eyebrow">HANDING COMPUTE / 00</p>
+        <p class="hero-sub">AI 算力整机 · 本地化私有部署 · 边缘智能终端</p>
+        <p class="hero-desc">从整机方案的选型配比、组装测试，到私有化模型部署与现场边缘设备——让客户在自己的空间里跑起 AI，而不必把数据交出去。</p>
+        <div class="hero-actions">
+          <a class="btn btn--solid" href="#business">了解我们的业务 <span>↗</span></a>
+          <a class="btn" href="#scenario">看看落地场景 <span>→</span></a>
+        </div>
+      </aside>
+    </div>
+    <figure class="plate hero-figure reveal">
+      <div class="plate-media"><img src="assets/hero-rack.png" width="1536" height="1024" alt="GPU 机架主视觉" fetchpriority="high"></div>
+      <figcaption><span>FIG. 00 — HERO / GPU RACK</span><span>汉鼎算力 / 本地化落地</span></figcaption>
+    </figure>
+    <div class="hero-meta"><span>HANDING COMPUTE</span><span>算力整机 / 本地化部署 / 边缘智能</span><span>SCROLL ↓</span></div>
+  </div>
+</section>
+
+<!-- 02 NUMBERS -->
+<section class="section stats-outer" id="numbers" aria-labelledby="stats-title">
+  <div class="wrap">
+    <h2 class="eyebrow" id="stats-title" style="margin:0 0 22px">NUMBERS / 数字</h2>
+    <div class="stats reveal">
+      <div class="stat">
+        <span class="stat-num">10 <sup>年+</sup></span>
+        <div class="stat-label">行业经验，跨互联网与硬件</div>
+      </div>
+      <div class="stat">
+        <span class="stat-num">3</span>
+        <div class="stat-label">条业务线：整机 / 部署 / 边缘</div>
+      </div>
+      <div class="stat">
+        <span class="stat-num">4</span>
+        <div class="stat-label">步交付流程，每一步可验收</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 MANIFESTO -->
+<section class="section section--tight" id="position" aria-labelledby="position-title">
+  <div class="wrap">
+    <div class="manifesto-grid">
+      <h2 class="manifesto-quote reveal" id="position-title">我们卖的不是一台机器，而是一套<em>能跑起来的本地算力</em></h2>
+      <p class="manifesto-note reveal">汉鼎算力专注 AI 算力的本地化落地：从整机方案的选型配比、组装测试，到私有化模型部署与现场边缘设备，让客户在自己的空间里跑起 AI，而不必把数据交出去。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 BUSINESS -->
+<section class="section" id="business" aria-labelledby="business-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-watermark" aria-hidden="true">01</span>
+      <p class="sec-kicker"><b>01</b> / WHAT WE DO</p>
+      <h2 class="sec-title" id="business-title">三条业务线，覆盖从一台机器到一套系统的全部环节</h2>
+      <p class="sec-desc">点击任一业务线，查看能力细节与交付内容。</p>
+    </div>
+    <div class="cards reveal">
+      <article class="card">
+        <div class="card-media"><img src="assets/server.png" width="1536" height="1024" alt="算力整机" loading="lazy"></div>
+        <div class="card-body">
+          <p class="card-idx">01 / GPU SERVER</p>
+          <h3 class="card-title">算力整机</h3>
+          <p class="card-desc">按场景选型配比、组装、压力与老化测试，交付可直接上机的 GPU 服务器整机。</p>
+          <div class="card-open"><span>VIEW DETAILS</span><span>↗</span></div>
+        </div>
+        <button class="card-hit" type="button" data-index="0" aria-label="查看算力整机能力细节"></button>
+      </article>
+      <article class="card">
+        <div class="card-media"><img src="assets/deploy.png" width="1536" height="1024" alt="本地化部署" loading="lazy"></div>
+        <div class="card-body">
+          <p class="card-idx">02 / PRIVATE DEPLOY</p>
+          <h3 class="card-title">本地化部署</h3>
+          <p class="card-desc">在客户内网完成大模型与 AIGC 环境部署，数据不出本地，含环境预装与人员培训。</p>
+          <div class="card-open"><span>VIEW DETAILS</span><span>↗</span></div>
+        </div>
+        <button class="card-hit" type="button" data-index="1" aria-label="查看本地化部署能力细节"></button>
+      </article>
+      <article class="card">
+        <div class="card-media"><img src="assets/edge.png" width="1536" height="1024" alt="边缘智能终端" loading="lazy"></div>
+        <div class="card-body">
+          <p class="card-idx">03 / EDGE AI</p>
+          <h3 class="card-title">边缘智能终端</h3>
+          <p class="card-desc">把推理能力下沉到门店、后厨、车间等现场，断网可用、部署轻、维护集中。</p>
+          <div class="card-open"><span>VIEW DETAILS</span><span>↗</span></div>
+        </div>
+        <button class="card-hit" type="button" data-index="2" aria-label="查看边缘智能终端能力细节"></button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 05 MACHINE -->
+<section class="section" id="machine" aria-labelledby="machine-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-watermark" aria-hidden="true">02</span>
+      <p class="sec-kicker"><b>02</b> / GPU SERVER</p>
+      <h2 class="sec-title" id="machine-title">算力整机：从选型到出厂，每一步都在自己车间完成</h2>
+      <p class="sec-desc">配置清单、测试报告、验收文档成套交付，便于固定资产入库与项目申报。</p>
+    </div>
+    <div class="split split--flip">
+      <div class="steps reveal">
+        <div class="step"><span class="step-num">01</span><h3 class="step-name">选型配比</h3><p class="step-text">按推理还是训练、单机还是集群，定显卡型号、卡数与显存配比，不做无效堆料。</p></div>
+        <div class="step"><span class="step-num">02</span><h3 class="step-name">整机组装</h3><p class="step-text">主板、供电、散热、风道一并规划，机箱内走线与散热冗余自己把控。</p></div>
+        <div class="step"><span class="step-num">03</span><h3 class="step-name">压力老化</h3><p class="step-text">满载压力与老化测试跑透，出厂前交出测试记录，装机即可稳定运行。</p></div>
+        <div class="step"><span class="step-num">04</span><h3 class="step-name">交付文档</h3><p class="step-text">配置清单、测试报告、验收文档成套交付，便于固定资产入库与项目申报。</p></div>
+      </div>
+      <figure class="plate reveal">
+        <div class="plate-media"><img src="assets/server.png" width="1536" height="1024" alt="GPU 服务器整机" loading="lazy"></div>
+        <figcaption><span>FIG. 01 — GPU SERVER / 算力整机</span><span>PLATE 01</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 06 DEPLOY -->
+<section class="section" id="deploy" aria-labelledby="deploy-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-watermark" aria-hidden="true">03</span>
+      <p class="sec-kicker"><b>03</b> / PRIVATE DEPLOY</p>
+      <h2 class="sec-title" id="deploy-title">本地化部署：数据不出门，模型跑在自己的机房里</h2>
+      <p class="sec-desc">面向电影、剧集、广告、设计等对素材保密要求高的团队，把生成能力放在内网。</p>
+    </div>
+    <div class="split">
+      <figure class="plate reveal">
+        <div class="plate-media"><img src="assets/deploy.png" width="1536" height="1024" alt="私有化部署机房" loading="lazy"></div>
+        <figcaption><span>FIG. 02 — ON-PREMISE / 数据不出本地</span><span>PLATE 02</span></figcaption>
+      </figure>
+      <div class="steps reveal">
+        <div class="step"><span class="step-num">01</span><h3 class="step-name">环境预装</h3><p class="step-text">SD、ComfyUI、视频生成、数字人与智能体框架一次性装好，开机即用。</p></div>
+        <div class="step"><span class="step-num">02</span><h3 class="step-name">模型本地化</h3><p class="step-text">千问、Deep Seek 等大模型私有部署，推理与微调都在客户自己的机器上。</p></div>
+        <div class="step"><span class="step-num">03</span><h3 class="step-name">权限与隔离</h3><p class="step-text">内网运行、账号分级，素材与模型资产不外流，符合保密与合规要求。</p></div>
+        <div class="step"><span class="step-num">04</span><h3 class="step-name">培训与运维</h3><p class="step-text">交付时做操作培训，后续提供版本更新与故障响应。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 EDGE -->
+<section class="section" id="edge" aria-labelledby="edge-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-watermark" aria-hidden="true">04</span>
+      <p class="sec-kicker"><b>04</b> / EDGE AI</p>
+      <h2 class="sec-title" id="edge-title">边缘智能终端：把 AI 推理推到业务发生的那一米</h2>
+      <p class="sec-desc">一台小盒子，干一件事。</p>
+    </div>
+    <div class="split split--flip">
+      <div class="steps reveal">
+        <div class="step"><span class="step-num" aria-hidden="true"></span><h3 class="step-name">本地推理</h3><p class="step-text">画面与数据就地处理，不上云、不占带宽。</p></div>
+        <div class="step"><span class="step-num" aria-hidden="true"></span><h3 class="step-name">断网可用</h3><p class="step-text">网络中断仍能维持核心识别与分析。</p></div>
+        <div class="step"><span class="step-num" aria-hidden="true"></span><h3 class="step-name">即插即用</h3><p class="step-text">接入现有摄像头与门店网络，不改原有系统。</p></div>
+        <div class="step"><span class="step-num" aria-hidden="true"></span><h3 class="step-name">集中管理</h3><p class="step-text">多门店统一配置与升级，运维成本可控。</p></div>
+      </div>
+      <figure class="plate reveal">
+        <div class="plate-media"><img src="assets/edge.png" width="1536" height="1024" alt="边缘智能终端小盒子" loading="lazy"></div>
+        <figcaption><span>FIG. 03 — EDGE BOX / 部署轻 · 维护集中</span><span>PLATE 03</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 08 SCENARIOS -->
+<section class="section" id="scenario" aria-labelledby="scenario-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-watermark" aria-hidden="true">05</span>
+      <p class="sec-kicker"><b>05</b> / SCENARIOS</p>
+      <h2 class="sec-title" id="scenario-title">从工作室到门店车间，先把一个场景做透</h2>
+      <p class="sec-desc">同样的落地逻辑：先选 1 家试点门店或 1 条产线部署验证，达标后再批量铺开。</p>
+    </div>
+    <div class="tabs reveal">
+      <div class="tablist" role="tablist" aria-label="应用场景">
+        <button class="tab" id="tab-0" type="button" role="tab" aria-selected="true" aria-controls="panel-0" tabindex="0">AI 工作室与漫剧团队</button>
+        <button class="tab" id="tab-1" type="button" role="tab" aria-selected="false" aria-controls="panel-1" tabindex="-1">零售 · 餐饮 · 工厂</button>
+      </div>
+      <div class="tabpanel" id="panel-0" role="tabpanel" aria-labelledby="tab-0" tabindex="0">
+        <div class="tab-grid">
+          <figure class="plate">
+            <div class="plate-media"><img src="assets/studio.png" width="1536" height="1024" alt="AI 创作工作室" loading="lazy"></div>
+            <figcaption><span>FIG. 04 — AI STUDIO / 产能瓶颈从算力挪开</span><span>PLATE 04</span></figcaption>
+          </figure>
+          <dl class="facts">
+            <div class="fact"><dt>常见卡点</dt><dd>出图排队、批量视频渲染慢、多项目并行时机器不够用。</dd></div>
+            <div class="fact"><dt>我们的做法</dt><dd>按出图量、视频时长与并发数定卡数与显存，双卡起步、按需扩展。</dd></div>
+            <div class="fact"><dt>交付内容</dt><dd>整机 + 环境预装 + 素材盘规划 + 团队上手培训，接上就能开工。</dd></div>
+            <div class="fact"><dt>带来的变化</dt><dd>单人产出提升、交付周期缩短，团队规模扩张不再靠堆人。</dd></div>
+          </dl>
+        </div>
+        <p class="footnote">产出提升幅度取决于原有用机方式与项目类型，按实际工况评估后再定机型。</p>
+      </div>
+      <div class="tabpanel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0" hidden>
+        <div class="tab-grid tab-grid--wide">
+          <dl class="facts">
+            <div class="fact"><dt>零售门店</dt><dd>客流统计、货架与陈列识别、异常行为提醒，替代人工盯屏。</dd></div>
+            <div class="fact"><dt>餐饮门店</dt><dd>后厨规范识别、出餐口核对、门店巡检，总部统一看数据。</dd></div>
+            <div class="fact"><dt>工厂车间</dt><dd>工位与产线状态识别、安全帽与区域越界告警、质检辅助。</dd></div>
+          </dl>
+        </div>
+        <p class="footnote">先选 1 家试点门店或 1 条产线部署验证，确认识别准确率与现场条件达标后，再批量铺开，避免一次性投入后返工。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 DELIVERY -->
+<section class="section" id="delivery" aria-labelledby="delivery-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-watermark" aria-hidden="true">06</span>
+      <p class="sec-kicker"><b>06</b> / DELIVERY</p>
+      <h2 class="sec-title" id="delivery-title">交付流程：四步走完，从需求到稳定运行</h2>
+      <p class="sec-desc">每一步都有可验收的交付物，不靠口头承诺。</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><span class="step-num">01</span><h3 class="step-name">需求诊断</h3><p class="step-text">看场景与数据量，判断推理还是微调、单机还是集群。</p></div>
+      <div class="step"><span class="step-num">02</span><h3 class="step-name">方案与配置</h3><p class="step-text">出配置清单与预算区间，明确显卡、内存、存储与网络。</p></div>
+      <div class="step"><span class="step-num">03</span><h3 class="step-name">组装与测试</h3><p class="step-text">整机组装、环境预装、满载压力与老化测试，出具报告。</p></div>
+      <div class="step"><span class="step-num">04</span><h3 class="step-name">部署与培训</h3><p class="step-text">现场上架、模型部署、人员操作培训，进入维保。</p></div>
+    </div>
+    <p class="footnote reveal">配置清单、测试报告、验收文档与培训记录，随机器一起交付，便于内部立项与固定资产入库。</p>
+  </div>
+</section>
+
+<!-- 10 CTA + FOOTER -->
+<section class="section cta" id="contact" aria-labelledby="cta-title">
+  <div class="wrap">
+    <div class="cta-grid">
+      <h2 class="cta-title reveal" id="cta-title">先聊<em>场景</em>，再定配置</h2>
+      <div class="reveal">
+        <p class="cta-desc">把您要跑的业务、数据量和预算说清楚，我们出一份可执行的配置方案与交付计划。</p>
+        <div class="cta-actions"><a class="btn btn--solid" href="mailto:hello@example.com?subject=汉鼎算力%20%E5%92%A8%E8%AF%A2">预约方案咨询 <span>↗</span></a></div>
+        <p class="placeholder">[ 联系方式占位 · 待替换为真实邮箱 / 电话 / 地址 ]</p>
+      </div>
+    </div>
+    <footer class="footer">
+      <span>汉鼎算力 / 上海汉鼎昇华科技服务有限公司 · 算力整机 / 本地化部署 / 边缘智能</span>
+      <span>HANDING COMPUTE</span>
+    </footer>
+  </div>
+</section>
+
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+    <button class="modal-close" id="modal-close" type="button" aria-label="关闭弹层">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 业务线弹层数据（完整保留） ---------- */
+  var BUSINESS = [
+    {
+      kicker:'01 / GPU SERVER',
+      title:'算力整机',
+      img:'assets/server.png',
+      desc:'按场景选型配比、组装、压力与老化测试，交付可直接上机的 GPU 服务器整机。从选型到出厂，每一步都在自己车间完成。',
+      specs:[['选型','按推理/训练定卡'],['组装','风道与走线把控'],['测试','满载压力老化'],['交付','配置清单+测试报告']]
+    },
+    {
+      kicker:'02 / PRIVATE DEPLOY',
+      title:'本地化部署',
+      img:'assets/deploy.png',
+      desc:'在客户内网完成大模型与 AIGC 环境部署，数据不出本地，含环境预装与人员培训。面向电影、剧集、广告、设计等对素材保密要求高的团队。',
+      specs:[['环境','SD / ComfyUI 预装'],['模型','千问 / DeepSeek'],['隔离','账号分级'],['运维','版本更新与响应']]
+    },
+    {
+      kicker:'03 / EDGE AI',
+      title:'边缘智能终端',
+      img:'assets/edge.png',
+      desc:'把推理能力下沉到门店、后厨、车间等现场，断网可用、部署轻、维护集中。一台小盒子，干一件事。',
+      specs:[['推理','就地处理'],['网络','断网可用'],['接入','不改原有系统'],['运维','多门店集中管理']]
+    }
+  ];
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 主题切换 ---------- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('theme-btn');
+  function syncThemeLabel(){
+    var dark = root.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = dark ? '☀' : '◐';
+    themeBtn.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题');
+  }
+  syncThemeLabel();
+  themeBtn.addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try{ localStorage.setItem('v2-theme-editorial', next); }catch(e){}
+    syncThemeLabel();
+  });
+
+  /* ---------- 移动端菜单 ---------- */
+  var burger = document.getElementById('hamburger');
+  var mobileMenu = document.getElementById('mobile-menu');
+  function closeMenu(){
+    mobileMenu.hidden = true;
+    burger.setAttribute('aria-expanded','false');
+    burger.setAttribute('aria-label','打开菜单');
+    burger.textContent = '≡';
+  }
+  burger.addEventListener('click', function(){
+    var open = mobileMenu.hidden;
+    mobileMenu.hidden = !open;
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    burger.textContent = open ? '×' : '≡';
+  });
+  mobileMenu.addEventListener('click', function(e){ if(e.target.closest('a')) closeMenu(); });
+  window.addEventListener('resize', function(){ if(window.innerWidth > 860) closeMenu(); });
+
+  /* ---------- CTA 平滑滚动 ---------- */
+  var ctaTarget = document.getElementById('contact');
+  [document.getElementById('nav-cta')].concat(Array.prototype.slice.call(document.querySelectorAll('[data-cta]'))).forEach(function(btn){
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      closeMenu();
+      ctaTarget.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+    });
+  });
+
+  /* ---------- 滚动揭示 ---------- */
+  var lines = document.querySelectorAll('.hero-title .line');
+  if(!reduce){
+    var revealLines = function(){ lines.forEach(function(l){ l.classList.add('is-in'); }); };
+    if(window.requestAnimationFrame) window.requestAnimationFrame(revealLines);
+    else revealLines();
+  }
+  var reveals = document.querySelectorAll('.reveal');
+  if(reduce || !('IntersectionObserver' in window)){
+    reveals.forEach(function(el){ el.classList.add('is-in'); });
+  }else{
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -30px 0px'});
+    reveals.forEach(function(el){ io.observe(el); });
+  }
+
+  /* ---------- Tabs（键盘可切换） ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(tab){
+    tabs.forEach(function(t){
+      var on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ selectTab(tab); });
+    tab.addEventListener('keydown', function(e){
+      var next = null;
+      if(e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(i+1) % tabs.length];
+      else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = tabs[(i-1+tabs.length) % tabs.length];
+      else if(e.key === 'Home') next = tabs[0];
+      else if(e.key === 'End') next = tabs[tabs.length-1];
+      if(next){ e.preventDefault(); selectTab(next); next.focus(); }
+    });
+  });
+
+  /* ---------- 弹层（焦点管理 / ESC / 遮罩） ---------- */
+  var modal = document.getElementById('modal');
+  var panel = modal.querySelector('.modal-panel');
+  var closeBtn = document.getElementById('modal-close');
+  var modalBody = document.getElementById('modal-body');
+  var lastFocused = null;
+
+  function openModal(index){
+    var d = BUSINESS[index];
+    if(!d) return;
+    lastFocused = document.activeElement;
+    var specs = d.specs.map(function(s){
+      return '<div class="spec"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>';
+    }).join('');
+    modalBody.innerHTML =
+      '<p class="modal-kicker">' + d.kicker + '</p>' +
+      '<h2 class="modal-title" id="modal-title">' + d.title + '</h2>' +
+      '<figure class="plate modal-plate">' +
+        '<div class="plate-media"><img src="' + d.img + '" width="1536" height="1024" loading="lazy" alt="' + d.title + '"></div>' +
+        '<figcaption><span>' + d.kicker + '</span><span>' + d.title + '</span></figcaption>' +
+      '</figure>' +
+      '<p class="modal-desc" id="modal-desc">' + d.desc + '</p>' +
+      '<div class="specs">' + specs + '</div>';
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function closeModal(){
+    if(modal.hidden) return;
+    modal.hidden = true;
+    modalBody.innerHTML = '';
+    document.body.style.overflow = '';
+    if(lastFocused && document.contains(lastFocused)) lastFocused.focus();
+  }
+  document.querySelectorAll('.card-hit').forEach(function(btn){
+    btn.addEventListener('click', function(){ openModal(Number(btn.getAttribute('data-index'))); });
+  });
+  modal.addEventListener('click', function(e){ if(e.target.hasAttribute('data-close')) closeModal(); });
+  closeBtn.addEventListener('click', closeModal);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(!modal.hidden){ closeModal(); return; }
+      if(!mobileMenu.hidden) closeMenu();
+    }
+    if(e.key === 'Tab' && !modal.hidden){
+      var focusables = Array.prototype.slice.call(panel.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])'))
+        .filter(function(el){ return !el.disabled && el.offsetParent !== null; });
+      if(!focusables.length){ e.preventDefault(); return; }
+      var first = focusables[0], last = focusables[focusables.length-1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+})();
+</script>
+</body>
+</html>

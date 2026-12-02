@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉鼎算力 / HANDING COMPUTE — AI 算力 · 本地化落地</title>
+<meta name="description" content="汉鼎算力：AI 算力整机 · 本地化私有部署 · 边缘智能终端。让客户在自己的空间里跑起 AI，而不必把数据交出去。">
+<style>
+:root{
+  --bg:#0B0B0B;
+  --panel:#131312;
+  --fg:#F5F5F0;
+  --muted:#9A9A92;
+  --line:#3C3C37;
+  --accent:#D8FF3E;
+  --accent-text:#D8FF3E;
+  --on-accent:#0B0B0B;
+  --backdrop:rgba(8,8,8,.82);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+}
+html[data-theme="light"]{
+  --bg:#F5F5F0;
+  --panel:#EBEBE4;
+  --fg:#0B0B0B;
+  --muted:#55554E;
+  --line:#0B0B0B;
+  --accent:#D8FF3E;
+  --accent-text:#4B5C00;
+  --on-accent:#0B0B0B;
+  --backdrop:rgba(11,11,11,.72);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--mono);
+  font-size:15px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--accent);color:var(--on-accent)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- 颗粒层 ---------- */
+.grain{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:9000;pointer-events:none;opacity:.06;
+}
+/* ---------- 通用 ---------- */
+.wrap{width:min(100% - 56px,1320px);margin-inline:auto}
+.section{padding:clamp(56px,7vw,104px) 0}
+.chip{
+  display:inline-block;background:var(--accent);color:var(--on-accent);
+  padding:3px 9px;font-size:11px;font-weight:800;letter-spacing:.12em;line-height:1.5;
+}
+.chip--ghost{background:transparent;color:var(--accent-text);border:1px solid var(--accent);padding:2px 9px}
+.accent{color:var(--accent-text)}
+.slash-strip{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:var(--accent);color:var(--on-accent);overflow:hidden;
+}
+.slash-strip__run{display:flex;width:max-content;animation:strip 24s steps(48,end) infinite}
+.slash-strip__run span{white-space:nowrap;font-size:11px;font-weight:800;letter-spacing:.16em;padding:7px 0}
+.slash-strip__run i{font-style:normal;padding:0 20px}
+@keyframes strip{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- 页头 ---------- */
+.site-head{position:sticky;top:0;z-index:800;background:var(--bg);border-bottom:1px solid var(--line)}
+.head-inner{display:flex;align-items:center;gap:22px;min-height:72px}
+.brand{display:inline-flex;flex-direction:column;border:1px solid var(--fg);padding:5px 10px;line-height:1.05;flex:none}
+.brand b{font-size:19px;font-weight:900;letter-spacing:-.08em}
+.brand small{font-size:8px;letter-spacing:.22em;color:var(--accent-text);font-weight:700;margin-top:3px}
+.site-nav{display:flex;align-items:center;margin-left:auto;gap:0}
+.site-nav a{padding:8px 11px;font-size:12px;border:1px solid transparent;white-space:nowrap}
+.site-nav a:hover,.site-nav a:focus-visible{background:var(--accent);color:var(--on-accent);border-color:var(--accent);outline:0}
+.head-cta{
+  border:1px solid var(--accent);color:var(--accent-text);background:transparent;
+  padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;
+  transition:background-color .1s steps(1),color .1s steps(1);
+}
+.head-cta:hover,.head-cta:focus-visible{background:var(--accent);color:var(--on-accent);outline:0}
+.menu-btn{
+  display:none;margin-left:auto;background:transparent;color:var(--fg);
+  border:1px solid var(--line);padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;
+}
+.menu-btn:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ---------- 按钮 ---------- */
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:13px 20px;border:1px solid;font-size:13px;font-weight:800;letter-spacing:.02em;
+  cursor:pointer;transition:background-color .1s steps(1),color .1s steps(1),border-color .1s steps(1);
+}
+.btn--solid{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn--solid:hover,.btn--solid:focus-visible{background:transparent;color:var(--accent-text)}
+.btn--ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn--ghost:hover,.btn--ghost:focus-visible{background:var(--accent);color:var(--on-accent);border-color:var(--accent);outline:0}
+
+/* ---------- 图片框 ---------- */
+.fig{position:relative;aspect-ratio:3/2;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fig::before,.fig::after{content:"";position:absolute;width:16px;height:16px;z-index:3;pointer-events:none;border-color:var(--accent)}
+.fig::before{top:0;left:0;border-top:3px solid;border-left:3px solid}
+.fig::after{bottom:0;right:0;border-bottom:3px solid;border-right:3px solid}
+.fig-tag{
+  position:absolute;left:0;bottom:0;z-index:2;background:var(--accent);color:var(--on-accent);
+  font-size:10px;font-weight:800;letter-spacing:.1em;padding:4px 9px;
+}
+.figcap{
+  display:flex;gap:10px;align-items:baseline;margin-top:10px;
+  font-size:11px;letter-spacing:.04em;color:var(--muted);
+}
+.figcap b{color:var(--accent-text);font-weight:800}
+
+/* ---------- 区块标题 ---------- */
+.sec-head{border-top:1px solid var(--line);padding-top:18px;margin-bottom:38px}
+.sec-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.sec-meta .code{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--accent-text)}
+.sec-head h2{
+  margin:0 0 12px;font-size:clamp(26px,3.1vw,46px);font-weight:900;
+  letter-spacing:-.065em;line-height:1.22;max-width:26ch;
+}
+.sec-head p{margin:0;color:var(--muted);max-width:78ch;font-size:14px}
+
+/* ---------- HERO ---------- */
+.hero{padding:clamp(52px,7vw,108px) 0 40px}
+.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(28px,4vw,72px);align-items:center}
+.hero h1{
+  margin:22px 0 18px;font-size:clamp(34px,4.5vw,68px);font-weight:900;
+  letter-spacing:-.075em;line-height:1.13;
+}
+.hero .sub{font-size:clamp(13px,1.2vw,17px);font-weight:800;color:var(--accent-text);letter-spacing:.01em}
+.hero .lead{color:var(--muted);margin:18px 0 0;max-width:62ch;font-size:14px}
+.hero-fig .fig{aspect-ratio:4/3}
+
+/* ---------- 数字带 ---------- */
+.metrics{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.metric{padding:30px 26px 26px;border-right:1px solid var(--line)}
+.metric:last-child{border-right:0}
+.metric__num{font-size:clamp(46px,6vw,88px);font-weight:900;letter-spacing:-.09em;line-height:1}
+.metric__num em{font-style:normal;font-size:.45em;letter-spacing:-.03em}
+.metric__rule{height:5px;background:var(--accent);margin:16px 0}
+.metric__label{font-size:13px;color:var(--muted)}
+.metric__label .slash{color:var(--accent-text);font-weight:800;margin-right:6px}
+
+/* ---------- 定位 ---------- */
+.position-grid{display:grid;grid-template-columns:170px 1fr;gap:clamp(20px,4vw,60px);align-items:start}
+.position-grid .idx{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--accent-text);border-top:4px solid var(--accent);padding-top:12px}
+.position-statement{
+  margin:0;font-size:clamp(27px,4vw,58px);font-weight:900;letter-spacing:-.07em;
+  line-height:1.2;border-left:6px solid var(--accent);padding-left:clamp(16px,2vw,28px);
+}
+.position-note{margin:28px 0 0;color:var(--muted);max-width:82ch;font-size:14px;padding-left:clamp(22px,2vw,34px)}
+
+/* ---------- 业务线卡片 ---------- */
+.lines{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.line-card{
+  border-right:1px solid var(--line);padding:0;cursor:pointer;
+  display:flex;flex-direction:column;background:transparent;color:var(--fg);
+  transition:background-color .1s steps(1),color .1s steps(1);
+}
+.line-card:last-child{border-right:0}
+.line-card:hover,.line-card:focus-visible{background:var(--accent);color:var(--on-accent);outline:0}
+.line-card__body{padding:18px}
+.line-card__top{display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--accent-text)}
+.line-card:hover .line-card__top,.line-card:focus-visible .line-card__top{color:var(--on-accent)}
+.line-card h3{margin:14px 0 8px;font-size:23px;font-weight:900;letter-spacing:-.05em}
+.line-card p{margin:0;font-size:13px;color:var(--muted)}
+.line-card:hover p,.line-card:focus-visible p{color:var(--on-accent)}
+.line-card .fig{margin:0 18px 18px}
+.line-card__more{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding:12px 18px;border-top:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.1em}
+.line-card:hover .line-card__more,.line-card:focus-visible .line-card__more{border-color:var(--on-accent)}
+
+/* ---------- 步骤 ---------- */
+.steps{border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:92px 210px 1fr;gap:22px;align-items:start;padding:22px 0;border-bottom:1px solid var(--line)}
+.step__n{font-size:clamp(30px,3.4vw,48px);font-weight:900;letter-spacing:-.09em;line-height:1;color:var(--accent-text)}
+.step__t{font-size:16px;font-weight:900;letter-spacing:-.03em}
+.step__d{color:var(--muted);font-size:14px}
+.footnote{margin-top:18px;font-size:12px;color:var(--muted);border-left:3px solid var(--accent);padding-left:12px}
+
+/* ---------- 图文双栏 ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,68px);align-items:start}
+.split--reverse .split__media{order:2}
+.split__media .fig{aspect-ratio:3/2}
+.mini-list{margin-top:26px;border-top:1px solid var(--line)}
+.mini-item{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.mini-item__n{font-size:12px;font-weight:800;color:var(--accent-text);letter-spacing:.08em}
+.mini-item b{display:block;font-size:15px;font-weight:900;letter-spacing:-.02em}
+.mini-item span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+
+/* ---------- 场景 Tab ---------- */
+.tabs{display:flex;gap:0;border:1px solid var(--line);width:max-content;max-width:100%;margin-bottom:26px}
+.tab{
+  background:transparent;color:var(--fg);border:0;border-right:1px solid var(--line);
+  padding:12px 18px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
+  transition:background-color .1s steps(1),color .1s steps(1);
+}
+.tab:last-child{border-right:0}
+.tab:hover{background:var(--accent);color:var(--on-accent)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.tabpanel{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,68px);align-items:start}
+.tabpanel .fig{aspect-ratio:3/2}
+.info-rows{border-top:1px solid var(--line)}
+.info-row{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);align-items:start}
+.info-row b{font-size:13px;font-weight:900;color:var(--accent-text)}
+.info-row span{font-size:13px;color:var(--muted)}
+
+/* ---------- CTA / 页脚 ---------- */
+.section--cta{border-top:1px solid var(--line)}
+.cta-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(28px,4vw,72px);align-items:end}
+.cta-grid h2{margin:16px 0 14px;font-size:clamp(30px,4.2vw,60px);font-weight:900;letter-spacing:-.07em;line-height:1.15}
+.cta-grid p{margin:0;color:var(--muted);max-width:60ch;font-size:14px}
+.placeholder{border:1px dashed var(--line);padding:12px 14px;font-size:12px;color:var(--muted);margin-top:28px}
+.site-foot{border-top:1px solid var(--line);padding:26px 0 40px;font-size:12px;color:var(--muted)}
+.foot-inner{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+.foot-mark{font-weight:900;color:var(--fg);letter-spacing:-.05em;font-size:15px}
+
+/* ---------- 弹层 ---------- */
+.modal-layer{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-layer[aria-hidden="true"]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:var(--backdrop)}
+.modal-box{
+  position:relative;z-index:1;width:min(100%,980px);max-height:88vh;overflow:auto;
+  background:var(--panel);border:1px solid var(--accent);
+}
+.modal-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:800;letter-spacing:.14em}
+.modal-x{border:1px solid var(--on-accent);background:transparent;color:var(--on-accent);padding:3px 9px;font-size:11px;font-weight:900;cursor:pointer}
+.modal-x:hover{background:var(--on-accent);color:var(--accent)}
+.modal-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:0}
+.modal-grid .fig{aspect-ratio:1/1;border:0;border-right:1px solid var(--line)}
+.modal-content{padding:26px}
+.modal-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent-text)}
+.modal-content h3{margin:10px 0 14px;font-size:clamp(26px,3vw,40px);font-weight:900;letter-spacing:-.06em;line-height:1.2}
+.modal-content p{margin:0;color:var(--muted);font-size:14px}
+.spec-list{margin-top:24px;border-top:1px solid var(--line)}
+.spec-row{display:grid;grid-template-columns:34px 106px 1fr;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.spec-row__n{font-size:11px;color:var(--accent-text);font-weight:800}
+.spec-row__k{background:var(--accent);color:var(--on-accent);padding:2px 7px;font-weight:800;font-size:11px;letter-spacing:.06em;text-align:center}
+.spec-row__v{color:var(--muted)}
+body.is-locked{overflow:hidden}
+
+/* ---------- 进场：硬切 ---------- */
+.reveal{opacity:0}
+.reveal.in{animation:cut .25s steps(2,end) both}
+@keyframes cut{from{opacity:0}to{opacity:1}}
+
+/* ---------- 响应式 768 ---------- */
+@media (max-width:1024px){
+  .hero-grid,.split,.tabpanel{grid-template-columns:1fr}
+  .split--reverse .split__media{order:0}
+  .position-grid{grid-template-columns:120px 1fr}
+  .step{grid-template-columns:70px 170px 1fr}
+  .cta-grid{grid-template-columns:1fr}
+  .line-card h3{font-size:20px}
+}
+@media (max-width:820px){
+  .menu-btn{display:inline-block}
+  .site-nav{
+    display:none;position:absolute;left:0;right:0;top:100%;
+    flex-direction:column;align-items:stretch;margin:0;background:var(--bg);
+    border-bottom:1px solid var(--line);padding:8px 0 14px;
+  }
+  .site-nav.open{display:flex}
+  .site-nav a{padding:12px 28px;border-bottom:1px solid var(--line);font-size:14px}
+  .head-cta{display:none}
+}
+@media (max-width:768px){
+  .wrap{width:min(100% - 40px,1320px)}
+  .lines{grid-template-columns:1fr}
+  .line-card{border-right:0;border-bottom:1px solid var(--line)}
+  .line-card:last-child{border-bottom:0}
+  .line-card .fig{aspect-ratio:16/9}
+  .metrics-grid{grid-template-columns:1fr}
+  .metric{border-right:0;border-bottom:1px solid var(--line);padding:24px 0}
+  .metric:last-child{border-bottom:0}
+  .position-grid{grid-template-columns:1fr;gap:18px}
+  .position-note{padding-left:16px}
+  .step{grid-template-columns:64px 1fr;gap:8px 16px}
+  .step__d{grid-column:2}
+  .info-row{grid-template-columns:1fr;gap:2px}
+  .modal-grid{grid-template-columns:1fr}
+  .modal-grid .fig{aspect-ratio:16/9;border-right:0;border-bottom:1px solid var(--line)}
+  .modal-content{padding:20px}
+}
+@media (max-width:480px){
+  body{font-size:14px}
+  .wrap{width:calc(100% - 32px)}
+  .head-inner{min-height:62px;gap:12px}
+  .brand b{font-size:16px}
+  .hero{padding-top:40px}
+  .hero h1{font-size:34px}
+  .btn{width:100%;justify-content:space-between;padding:12px 14px}
+  .tabs{width:100%;flex-wrap:wrap}
+  .tab{flex:1 1 50%;border-bottom:1px solid var(--line);padding:10px 8px;font-size:12px;white-space:normal}
+  .spec-row{grid-template-columns:26px 88px 1fr;gap:8px;font-size:12px}
+  .figcap{font-size:10px}
+  .modal-layer{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1!important}
+}
+</style>
+</head>
+<body>
+
+<svg class="grain" aria-hidden="true" focusable="false">
+  <filter id="grain-filter"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="100%" height="100%" filter="url(#grain-filter)"/>
+</svg>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top" aria-label="汉鼎算力 回到顶部"><b>汉鼎 / 算力</b><small>HANDING COMPUTE</small></a>
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
+      <a href="#business">业务</a>
+      <a href="#machine">整机</a>
+      <a href="#deploy">部署</a>
+      <a href="#edge">边缘</a>
+      <a href="#scenario">场景</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <button class="head-cta" type="button" data-jump="#contact">预约方案 →</button>
+    <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">[ MENU ]</button>
+  </div>
+</header>
+
+<main>
+
+<!-- 01 / HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="chip">AI 算力 · 本地化落地</span>
+      <h1>把大模型算力落到每一间工作室和每一家门店</h1>
+      <div class="sub">AI 算力整机 · 本地化私有部署 · 边缘智能终端</div>
+      <p class="lead">从整机方案的选型配比、组装测试，到私有化模型部署与现场边缘设备——让客户在自己的空间里跑起 AI，而不必把数据交出去。</p>
+      <div class="btn-row">
+        <a class="btn btn--solid" href="#business">了解我们的业务 <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="#scenario">看看落地场景 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <figure class="hero-fig reveal" style="margin:0">
+      <div class="fig">
+        <img src="assets/hero-rack.png" width="1536" height="1024" alt="汉鼎算力 GPU 机架主视觉">
+        <span class="fig-tag">FIG. 01 — GPU RACK</span>
+      </div>
+      <figcaption class="figcap"><b>//</b><span>AI 算力 · 本地化落地</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="slash-strip" aria-hidden="true">
+  <div class="slash-strip__run">
+    <span>算力整机 <i>//</i> 本地化部署 <i>//</i> 边缘智能 <i>//</i> GPU SERVER <i>//</i> PRIVATE DEPLOY <i>//</i> EDGE AI <i>//</i> </span>
+    <span>算力整机 <i>//</i> 本地化部署 <i>//</i> 边缘智能 <i>//</i> GPU SERVER <i>//</i> PRIVATE DEPLOY <i>//</i> EDGE AI <i>//</i> </span>
+  </div>
+</div>
+
+<!-- 02 / 数字带 -->
+<section class="section" id="numbers" style="padding:0">
+  <div class="wrap">
+    <div class="metrics reveal">
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric__num">10<em> 年+</em></div>
+          <div class="metric__rule"></div>
+          <div class="metric__label"><span class="slash">/</span>行业经验，跨互联网与硬件</div>
+        </div>
+        <div class="metric">
+          <div class="metric__num">3</div>
+          <div class="metric__rule"></div>
+          <div class="metric__label"><span class="slash">/</span>条业务线：整机 / 部署 / 边缘</div>
+        </div>
+        <div class="metric">
+          <div class="metric__num">4</div>
+          <div class="metric__rule"></div>
+          <div class="metric__label"><span class="slash">/</span>步交付流程，每一步可验收</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 / 定位陈述 -->
+<section class="section" id="position">
+  <div class="wrap position-grid reveal">
+    <div class="idx">[ // POSITION ]<br>汉鼎算力<br>HANDING COMPUTE</div>
+    <div>
+      <h2 class="position-statement">我们卖的不是一台机器，而是一套能跑起来的本地算力</h2>
+      <p class="position-note">汉鼎算力专注 AI 算力的本地化落地：从整机方案的选型配比、组装测试，到私有化模型部署与现场边缘设备，让客户在自己的空间里跑起 AI，而不必把数据交出去。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 / 三条业务线 -->
+<section class="section" id="business">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-meta"><span class="chip">01 / WHAT WE DO</span><span class="code">[ 三条业务线 ]</span><span class="code accent">// SELECT TO EXPAND</span></div>
+      <h2>三条业务线，覆盖从一台机器到一套系统的全部环节</h2>
+      <p>点击任一业务线，查看能力细节与交付内容。</p>
+    </div>
+    <div class="lines reveal">
+      <article class="line-card" role="button" tabindex="0" data-modal="server" aria-label="查看算力整机能力细节">
+        <div class="line-card__body">
+          <div class="line-card__top"><span>01 / GPU SERVER</span><span>[ + ]</span></div>
+          <h3>算力整机</h3>
+          <p>按场景选型配比、组装、压力与老化测试，交付可直接上机的 GPU 服务器整机。</p>
+        </div>
+        <div class="fig">
+          <img src="assets/server.png" width="1536" height="1024" loading="lazy" alt="算力整机 GPU 服务器">
+        </div>
+        <div class="line-card__more"><span>查看能力细节</span><span aria-hidden="true">→</span></div>
+      </article>
+      <article class="line-card" role="button" tabindex="0" data-modal="deploy" aria-label="查看本地化部署能力细节">
+        <div class="line-card__body">
+          <div class="line-card__top"><span>02 / PRIVATE DEPLOY</span><span>[ + ]</span></div>
+          <h3>本地化部署</h3>
+          <p>在客户内网完成大模型与 AIGC 环境部署，数据不出本地，含环境预装与人员培训。</p>
+        </div>
+        <div class="fig">
+          <img src="assets/deploy.png" width="1536" height="1024" loading="lazy" alt="本地化部署机房">
+        </div>
+        <div class="line-card__more"><span>查看能力细节</span><span aria-hidden="true">→</span></div>
+      </article>
+      <article class="line-card" role="button" tabindex="0" data-modal="edge" aria-label="查看边缘智能终端能力细节">
+        <div class="line-card__body">
+          <div class="line-card__top"><span>03 / EDGE AI</span><span>[ + ]</span></div>
+          <h3>边缘智能终端</h3>
+          <p>把推理能力下沉到门店、后厨、车间等现场，断网可用、部署轻、维护集中。</p>
+        </div>
+        <div class="fig">
+          <img src="assets/edge.png" width="1536" height="1024" loading="lazy" alt="边缘智能终端小盒子">
+        </div>
+        <div class="line-card__more"><span>查看能力细节</span><span aria-hidden="true">→</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 05 / 算力整机 -->
+<section class="section" id="machine">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-meta"><span class="chip">02 / GPU SERVER</span><span class="code">[ 算力整机 ]</span><span class="code accent">// BUILD / TEST / DELIVER</span></div>
+      <h2>算力整机：从选型到出厂，每一步都在自己车间完成</h2>
+      <p>配置清单、测试报告、验收文档成套交付，便于固定资产入库与项目申报。</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step__n">01</div><div class="step__t">选型配比</div>
+        <div class="step__d">按推理还是训练、单机还是集群，定显卡型号、卡数与显存配比，不做无效堆料。</div>
+      </div>
+      <div class="step">
+        <div class="step__n">02</div><div class="step__t">整机组装</div>
+        <div class="step__d">主板、供电、散热、风道一并规划，机箱内走线与散热冗余自己把控。</div>
+      </div>
+      <div class="step">
+        <div class="step__n">03</div><div class="step__t">压力老化</div>
+        <div class="step__d">满载压力与老化测试跑透，出厂前交出测试记录，装机即可稳定运行。</div>
+      </div>
+      <div class="step">
+        <div class="step__n">04</div><div class="step__t">交付文档</div>
+        <div class="step__d">配置清单、测试报告、验收文档成套交付，便于固定资产入库与项目申报。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 / 本地化部署 -->
+<section class="section" id="deploy">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-meta"><span class="chip">03 / PRIVATE DEPLOY</span><span class="code">[ 本地化部署 ]</span><span class="code accent">// DATA STAYS LOCAL</span></div>
+      <h2>本地化部署：数据不出门，模型跑在自己的机房里</h2>
+      <p>面向电影、剧集、广告、设计等对素材保密要求高的团队，把生成能力放在内网。</p>
+    </div>
+    <div class="split reveal">
+      <div class="split__media">
+        <figure style="margin:0">
+          <div class="fig">
+            <img src="assets/deploy.png" width="1536" height="1024" loading="lazy" alt="私有化部署机房">
+            <span class="fig-tag">FIG. 02</span>
+          </div>
+          <figcaption class="figcap"><b>FIG. 02</b><span>— ON-PREMISE / 数据不出本地</span></figcaption>
+        </figure>
+      </div>
+      <div class="mini-list">
+        <div class="mini-item"><div class="mini-item__n">01</div><div><b>环境预装</b><span>SD、ComfyUI、视频生成、数字人与智能体框架一次性装好，开机即用。</span></div></div>
+        <div class="mini-item"><div class="mini-item__n">02</div><div><b>模型本地化</b><span>千问、Deep Seek 等大模型私有部署，推理与微调都在客户自己的机器上。</span></div></div>
+        <div class="mini-item"><div class="mini-item__n">03</div><div><b>权限与隔离</b><span>内网运行、账号分级，素材与模型资产不外流，符合保密与合规要求。</span></div></div>
+        <div class="mini-item"><div class="mini-item__n">04</div><div><b>培训与运维</b><span>交付时做操作培训，后续提供版本更新与故障响应。</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="slash-strip" aria-hidden="true">
+  <div class="slash-strip__run">
+    <span>本地推理 <i>//</i> 断网可用 <i>//</i> 即插即用 <i>//</i> 集中管理 <i>//</i> LOCAL INFERENCE <i>//</i> OFFLINE READY <i>//</i> </span>
+    <span>本地推理 <i>//</i> 断网可用 <i>//</i> 即插即用 <i>//</i> 集中管理 <i>//</i> LOCAL INFERENCE <i>//</i> OFFLINE READY <i>//</i> </span>
+  </div>
+</div>
+
+<!-- 07 / 边缘智能终端 -->
+<section class="section" id="edge">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-meta"><span class="chip">04 / EDGE AI</span><span class="code">[ 边缘智能终端 ]</span><span class="code accent">// ONE BOX / ONE JOB</span></div>
+      <h2>边缘智能终端：把 AI 推理推到业务发生的那一米</h2>
+      <p>一台小盒子，干一件事。</p>
+    </div>
+    <div class="split split--reverse reveal">
+      <div class="split__media">
+        <figure style="margin:0">
+          <div class="fig">
+            <img src="assets/edge.png" width="1536" height="1024" loading="lazy" alt="边缘智能终端盒子">
+            <span class="fig-tag">FIG. 03</span>
+          </div>
+          <figcaption class="figcap"><b>FIG. 03</b><span>— EDGE BOX / 部署轻 · 维护集中</span></figcaption>
+        </figure>
+      </div>
+      <div class="mini-list">
+        <div class="mini-item"><div class="mini-item__n">[ ]</div><div><b>本地推理</b><span>画面与数据就地处理，不上云、不占带宽。</span></div></div>
+        <div class="mini-item"><div class="mini-item__n">[ ]</div><div><b>断网可用</b><span>网络中断仍能维持核心识别与分析。</span></div></div>
+        <div class="mini-item"><div class="mini-item__n">[ ]</div><div><b>即插即用</b><span>接入现有摄像头与门店网络，不改原有系统。</span></div></div>
+        <div class="mini-item"><div class="mini-item__n">[ ]</div><div><b>集中管理</b><span>多门店统一配置与升级，运维成本可控。</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 / 应用场景 -->
+<section class="section" id="scenario">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-meta"><span class="chip">05 / SCENARIOS</span><span class="code">[ 应用场景 ]</span><span class="code accent">// SELECT A CASE</span></div>
+      <h2>从工作室到门店车间，先把一个场景做透</h2>
+      <p>同样的落地逻辑：先选 1 家试点门店或 1 条产线部署验证，达标后再批量铺开。</p>
+    </div>
+    <div class="reveal">
+      <div class="tabs" role="tablist" aria-label="应用场景">
+        <button class="tab" type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="true" tabindex="0">AI 工作室与漫剧团队</button>
+        <button class="tab" type="button" role="tab" id="tab-retail" aria-controls="panel-retail" aria-selected="false" tabindex="-1">零售 · 餐饮 · 工厂</button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-studio" aria-labelledby="tab-studio">
+        <figure style="margin:0">
+          <div class="fig">
+            <img src="assets/studio.png" width="1536" height="1024" loading="lazy" alt="AI 创作工作室">
+            <span class="fig-tag">FIG. 04</span>
+          </div>
+          <figcaption class="figcap"><b>FIG. 04</b><span>— AI STUDIO / 产能瓶颈从算力挪开</span></figcaption>
+        </figure>
+        <div>
+          <div class="info-rows">
+            <div class="info-row"><b>常见卡点</b><span>出图排队、批量视频渲染慢、多项目并行时机器不够用。</span></div>
+            <div class="info-row"><b>我们的做法</b><span>按出图量、视频时长与并发数定卡数与显存，双卡起步、按需扩展。</span></div>
+            <div class="info-row"><b>交付内容</b><span>整机 + 环境预装 + 素材盘规划 + 团队上手培训，接上就能开工。</span></div>
+            <div class="info-row"><b>带来的变化</b><span>单人产出提升、交付周期缩短，团队规模扩张不再靠堆人。</span></div>
+          </div>
+          <p class="footnote">产出提升幅度取决于原有用机方式与项目类型，按实际工况评估后再定机型。</p>
+        </div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-retail" aria-labelledby="tab-retail" hidden>
+        <div class="info-rows" style="grid-column:1/-1">
+          <div class="info-row"><b>零售门店</b><span>客流统计、货架与陈列识别、异常行为提醒，替代人工盯屏。</span></div>
+          <div class="info-row"><b>餐饮门店</b><span>后厨规范识别、出餐口核对、门店巡检，总部统一看数据。</span></div>
+          <div class="info-row"><b>工厂车间</b><span>工位与产线状态识别、安全帽与区域越界告警、质检辅助。</span></div>
+        </div>
+        <p class="footnote" style="grid-column:1/-1">先选 1 家试点门店或 1 条产线部署验证，确认识别准确率与现场条件达标后，再批量铺开，避免一次性投入后返工。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 / 交付流程 -->
+<section class="section" id="delivery">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-meta"><span class="chip">06 / DELIVERY</span><span class="code">[ 交付流程 ]</span><span class="code accent">// 04 STEPS / ACCEPTABLE</span></div>
+      <h2>交付流程：四步走完，从需求到稳定运行</h2>
+      <p>每一步都有可验收的交付物，不靠口头承诺。</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><div class="step__n">01</div><div class="step__t">需求诊断</div><div class="step__d">看场景与数据量，判断推理还是微调、单机还是集群。</div></div>
+      <div class="step"><div class="step__n">02</div><div class="step__t">方案与配置</div><div class="step__d">出配置清单与预算区间，明确显卡、内存、存储与网络。</div></div>
+      <div class="step"><div class="step__n">03</div><div class="step__t">组装与测试</div><div class="step__d">整机组装、环境预装、满载压力与老化测试，出具报告。</div></div>
+      <div class="step"><div class="step__n">04</div><div class="step__t">部署与培训</div><div class="step__d">现场上架、模型部署、人员操作培训，进入维保。</div></div>
+    </div>
+    <p class="footnote reveal">配置清单、测试报告、验收文档与培训记录，随机器一起交付，便于内部立项与固定资产入库。</p>
+  </div>
+</section>
+
+<!-- 10 / CTA + 页脚 -->
+<section class="section section--cta" id="contact">
+  <div class="wrap cta-grid reveal">
+    <div>
+      <span class="chip">[ 07 / CONTACT ]</span>
+      <h2>先聊场景，再定配置</h2>
+      <p>把您要跑的业务、数据量和预算说清楚，我们出一份可执行的配置方案与交付计划。</p>
+      <div class="btn-row">
+        <a class="btn btn--solid" href="mailto:hello@example.com?subject=汉鼎算力%20%E5%92%A8%E8%AF%A2">预约方案咨询 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="placeholder">[ 联系方式占位 · 待替换为真实邮箱 / 电话 / 地址 ]</div>
+    </div>
+    <div class="foot-mark" style="border-top:4px solid var(--accent);padding-top:16px">HANDING<br>COMPUTE<br><span style="font-size:12px;letter-spacing:.12em;color:var(--muted)">AI 算力 · 本地化落地</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <div>汉鼎算力 / 上海汉鼎昇华科技服务有限公司 · 算力整机 / 本地化部署 / 边缘智能</div>
+    <div>HANDING COMPUTE <span aria-hidden="true">//</span> 本地化落地</div>
+  </div>
+</footer>
+
+<!-- 弹层 -->
+<div class="modal-layer" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-backdrop" id="modal-overlay"></div>
+  <div class="modal-box">
+    <div class="modal-bar"><span>[ DETAIL / SPEC SHEET ]</span><button class="modal-x" id="modal-close" type="button" aria-label="关闭详情">[ X ]</button></div>
+    <div class="modal-grid">
+      <div class="fig"><img id="modal-img" src="assets/server.png" width="1536" height="1024" loading="lazy" alt=""><span class="fig-tag" id="modal-figtag">FIG. 01</span></div>
+      <div class="modal-content">
+        <div class="modal-kicker" id="modal-kicker"></div>
+        <h3 id="modal-title"></h3>
+        <p id="modal-desc"></p>
+        <div class="spec-list" id="modal-specs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var themeKey = 'v2-theme-brutal';
+  var themeBtn = document.getElementById('theme-toggle');
+
+  /* 主题切换：若按钮尚未注入则在此创建 */
+  if (!themeBtn) {
+    themeBtn = document.createElement('button');
+    themeBtn.id = 'theme-toggle';
+    themeBtn.className = 'head-cta';
+    themeBtn.type = 'button';
+    var headInner = document.querySelector('.head-inner');
+    if (headInner) headInner.insertBefore(themeBtn, headInner.querySelector('.menu-btn'));
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(themeKey); } catch (e) { saved = null; }
+  if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+
+  function paintTheme() {
+    var light = root.getAttribute('data-theme') === 'light';
+    themeBtn.textContent = light ? '[ LIGHT ]' : '[ DARK ]';
+    themeBtn.setAttribute('aria-label', light ? '切换到深色主题' : '切换到浅色主题');
+  }
+  paintTheme();
+  themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(themeKey, next); } catch (e) {}
+    paintTheme();
+  });
+
+  /* 移动端菜单 */
+  var menuBtn = document.getElementById('menu-toggle');
+  var nav = document.getElementById('site-nav');
+  function closeNav() {
+    nav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+  menuBtn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  nav.addEventListener('click', function (e) {
+    if (e.target && e.target.tagName === 'A') closeNav();
+  });
+  var jump = document.querySelector('[data-jump]');
+  if (jump) jump.addEventListener('click', function () {
+    closeNav();
+    var target = document.querySelector(jump.getAttribute('data-jump'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  /* 业务线弹层数据（完整保留） */
+  var DETAIL = {
+    server: {
+      kicker: '01 / GPU SERVER',
+      title: '算力整机',
+      img: 'assets/server.png',
+      desc: '按场景选型配比、组装、压力与老化测试，交付可直接上机的 GPU 服务器整机。从选型到出厂，每一步都在自己车间完成。',
+      specs: [['选型', '按推理/训练定卡'], ['组装', '风道与走线把控'], ['测试', '满载压力老化'], ['交付', '配置清单+测试报告']]
+    },
+    deploy: {
+      kicker: '02 / PRIVATE DEPLOY',
+      title: '本地化部署',
+      img: 'assets/deploy.png',
+      desc: '在客户内网完成大模型与 AIGC 环境部署，数据不出本地，含环境预装与人员培训。面向电影、剧集、广告、设计等对素材保密要求高的团队。',
+      specs: [['环境', 'SD / ComfyUI 预装'], ['模型', '千问 / DeepSeek'], ['隔离', '账号分级'], ['运维', '版本更新与响应']]
+    },
+    edge: {
+      kicker: '03 / EDGE AI',
+      title: '边缘智能终端',
+      img: 'assets/edge.png',
+      desc: '把推理能力下沉到门店、后厨、车间等现场，断网可用、部署轻、维护集中。一台小盒子，干一件事。',
+      specs: [['推理', '就地处理'], ['网络', '断网可用'], ['接入', '不改原有系统'], ['运维', '多门店集中管理']]
+    }
+  };
+
+  var modal = document.getElementById('modal');
+  var overlay = document.getElementById('modal-overlay');
+  var closeBtn = document.getElementById('modal-close');
+  var mKicker = document.getElementById('modal-kicker');
+  var mTitle = document.getElementById('modal-title');
+  var mImg = document.getElementById('modal-img');
+  var mFigTag = document.getElementById('modal-figtag');
+  var mDesc = document.getElementById('modal-desc');
+  var mSpecs = document.getElementById('modal-specs');
+  var lastFocus = null;
+
+  function openModal(key) {
+    var d = DETAIL[key];
+    if (!d) return;
+    lastFocus = document.activeElement;
+    mKicker.textContent = d.kicker;
+    mTitle.textContent = d.title;
+    mImg.src = d.img;
+    mImg.alt = d.title;
+    mFigTag.textContent = d.kicker;
+    mDesc.textContent = d.desc;
+    mSpecs.textContent = '';
+    d.specs.forEach(function (pair, i) {
+      var row = document.createElement('div');
+      row.className = 'spec-row';
+      var n = document.createElement('span');
+      n.className = 'spec-row__n';
+      n.textContent = '0' + (i + 1);
+      var k = document.createElement('span');
+      k.className = 'spec-row__k';
+      k.textContent = pair[0];
+      var v = document.createElement('span');
+      v.className = 'spec-row__v';
+      v.textContent = pair[1];
+      row.appendChild(n); row.appendChild(k); row.appendChild(v);
+      mSpecs.appendChild(row);
+    });
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('is-locked');
+    closeBtn.focus();
+  }
+
+  function closeModal() {
+    if (modal.getAttribute('aria-hidden') === 'true') return;
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('is-locked');
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-modal]'), function (card) {
+    card.addEventListener('click', function () { openModal(card.getAttribute('data-modal')); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        openModal(card.getAttribute('data-modal'));
+      }
+    });
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', closeModal);
+
+  modal.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    var focusables = modal.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeNav(); if (modal.getAttribute('aria-hidden') === 'false') closeModal(); }
+  });
+
+  /* 场景 Tab：方向键 / Home / End 可切换 */
+  var tablist = document.querySelector('[role="tablist"]');
+  if (tablist) {
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+    function activate(tab, moveFocus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (moveFocus) tab.focus();
+    }
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { activate(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        var i = tabs.indexOf(tab);
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === 'Home') next = tabs[0];
+        else if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); activate(next, true); }
+      });
+    });
+  }
+
+  /* 进场：硬切出现 */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -32px 0px' });
+    Array.prototype.forEach.call(reveals, function (el) { io.observe(el); });
+  } else {
+    Array.prototype.forEach.call(reveals, function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

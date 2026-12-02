@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉鼎算力 · HANDING COMPUTE</title>
+<style>
+:root{
+  --bg:#07080D; --bg-soft:#0C0E16; --panel:rgba(255,255,255,.035);
+  --line:rgba(124,200,255,.16); --line-strong:rgba(124,200,255,.42);
+  --ink:#EAF1FA; --muted:#96A2B5; --dim:#6B7688;
+  --ice:#7CC8FF; --cyan:#63E6D6; --glow:rgba(124,200,255,.13);
+  --head-bg:rgba(7,8,13,.74); --vignette:rgba(0,0,0,.5);
+  --shadow:0 24px 70px rgba(0,0,0,.5);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+[data-theme="light"]{
+  --bg:#EEF1F6; --bg-soft:#E4E9F1; --panel:rgba(16,32,56,.035);
+  --line:rgba(22,62,102,.18); --line-strong:rgba(22,88,142,.42);
+  --ink:#121A26; --muted:#4E5B6B; --dim:#778394;
+  --ice:#2E6FA8; --cyan:#168C7D; --glow:rgba(46,111,168,.12);
+  --head-bg:rgba(238,241,246,.82); --vignette:rgba(10,20,35,.14);
+  --shadow:0 24px 70px rgba(30,50,80,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;transition:background .5s var(--ease),color .5s var(--ease)}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+::selection{background:var(--ice);color:var(--bg)}
+
+/* 顶部滚动进度 */
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:90;pointer-events:none}
+.progress__fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--ice));box-shadow:0 0 14px var(--ice);transition:width .08s linear}
+
+/* 顶栏 */
+.topbar{position:fixed;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(20px,4vw,64px);z-index:70;background:var(--head-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.brand__cn{font-size:19px;font-weight:700;line-height:1.02;letter-spacing:.06em}
+.brand__en{font:500 9px/1.5 var(--mono);letter-spacing:.18em;color:var(--muted);white-space:nowrap}
+.brand__bar{width:1px;height:26px;background:var(--line-strong)}
+.topbar__nav{display:flex;align-items:center;gap:clamp(14px,2vw,32px)}
+.topbar__nav a{font-size:13px;color:var(--muted);transition:color .25s;position:relative;white-space:nowrap}
+.topbar__nav a:hover{color:var(--ice)}
+.topbar__actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:1px solid var(--line-strong);background:transparent;font-size:13px;letter-spacing:.04em;cursor:pointer;transition:background .25s,border-color .25s,transform .25s,color .25s;white-space:nowrap}
+.btn:hover{background:var(--panel);border-color:var(--ice);transform:translateY(-2px)}
+.btn--primary{background:var(--ice);border-color:var(--ice);color:#06121E;font-weight:600}
+[data-theme="light"] .btn--primary{color:#FFFFFF}
+.btn--primary:hover{background:var(--cyan);border-color:var(--cyan)}
+.icon-btn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:17px;line-height:1;transition:border-color .25s,background .25s}
+.icon-btn:hover{border-color:var(--ice);background:var(--panel)}
+.burger{display:none}
+
+/* 章节导航栏 */
+.rail{position:fixed;left:clamp(16px,2.8vw,44px);top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.rail__chapter{font:500 10px/1.5 var(--mono);letter-spacing:.16em;color:var(--dim);white-space:nowrap}
+.rail__chapter b{color:var(--ice);font-weight:500}
+.rail__name{font-size:12px;color:var(--ink);letter-spacing:.08em;white-space:nowrap}
+.rail__track{position:relative;display:flex;flex-direction:column;gap:20px;padding:6px 0;margin-left:4px}
+.rail__track::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--line)}
+.rail__fill{position:absolute;left:6px;top:0;width:1px;height:0;background:var(--ice);box-shadow:0 0 8px var(--ice);transition:height .12s linear;z-index:1}
+.rail__dot{position:relative;z-index:2;width:13px;height:13px;display:grid;place-items:center;background:var(--bg);border-radius:50%}
+.rail__dot i{width:5px;height:5px;border-radius:50%;background:var(--dim);transition:background .3s,transform .3s,box-shadow .3s}
+.rail__dot:hover i{background:var(--ice)}
+.rail__dot.active i{background:var(--ice);transform:scale(1.5);box-shadow:0 0 0 4px var(--glow),0 0 12px var(--ice)}
+
+/* 章节通用 */
+main{position:relative}
+.chapter{min-height:92vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:120px clamp(20px,5vw,80px) 88px;isolation:isolate;scroll-margin-top:72px}
+.chapter + .chapter{border-top:1px solid var(--line)}
+.chapter__glow{position:absolute;left:50%;top:46%;width:min(76vw,980px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--glow),transparent 66%);pointer-events:none;opacity:0;transition:opacity 1.4s var(--ease);z-index:-1}
+.chapter.in .chapter__glow{opacity:1}
+.chapter__inner{width:100%;max-width:1180px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.eyebrow{font:500 11px/1.5 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ice);margin:0}
+.big{font-size:clamp(40px,6vw,88px);line-height:1.1;letter-spacing:-.025em;font-weight:600;margin:22px 0 18px;max-width:19ch}
+.sub{font-size:clamp(15px,1.5vw,19px);color:var(--ink);opacity:.85;margin:0 0 18px;letter-spacing:.02em}
+.lead{font-size:clamp(14px,1.2vw,16px);line-height:1.9;color:var(--muted);max-width:70ch;margin:0 auto}
+.actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+.rule{width:56px;height:1px;background:var(--line-strong);margin:28px auto}
+
+[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
+[data-reveal].in{opacity:1;transform:none}
+
+/* 图片框 */
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);background:var(--bg-soft)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 130px 30px var(--vignette);pointer-events:none}
+.frame--px img{top:-48px;bottom:auto;height:calc(100% + 96px)}
+.figcaption{font:500 10px/1.6 var(--mono);letter-spacing:.16em;color:var(--dim);margin-top:12px;text-transform:uppercase;text-align:left}
+figure{margin:0}
+
+/* 01 数字带 */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:980px;border:1px solid var(--line);background:var(--line);gap:1px;margin-top:46px}
+.stat{background:var(--bg);padding:clamp(26px,3.6vw,46px) 22px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stat__n{font-size:clamp(38px,5vw,68px);line-height:1;font-weight:600;color:var(--ice);letter-spacing:-.03em}
+.stat__slash{font:400 14px/1 var(--mono);color:var(--dim)}
+.stat__t{font-size:13px;line-height:1.7;color:var(--muted)}
+
+/* 02 业务线卡片 */
+.bizgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.8vw,24px);width:100%;margin-top:52px}
+.bizcard{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);background:var(--panel);cursor:pointer;overflow:hidden;transition:border-color .35s,transform .35s,box-shadow .35s}
+.bizcard:hover{border-color:var(--ice);transform:translateY(-6px);box-shadow:var(--shadow)}
+.bizcard__img{display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden}
+.bizcard__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.bizcard:hover .bizcard__img img{transform:scale(1.05)}
+.bizcard__num{display:block;position:absolute;top:14px;left:16px;font:500 11px/1 var(--mono);letter-spacing:.14em;color:#EAF1FA;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.bizcard__body{display:block;padding:24px 22px 26px;position:relative}
+.bizcard__title{display:block;font-size:clamp(19px,1.6vw,24px);font-weight:600;margin:0 0 12px;letter-spacing:.01em}
+.bizcard__desc{display:block;font-size:13px;line-height:1.8;color:var(--muted);margin:0;padding-right:20px}
+.bizcard__arrow{display:block;position:absolute;right:20px;bottom:24px;font-size:16px;color:var(--ice)}
+
+/* 步骤 / 能力卡 */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);width:100%;margin-top:52px;text-align:left}
+.step{position:relative;padding:24px 18px 26px;border-top:1px solid var(--line-strong);background:linear-gradient(180deg,var(--panel),transparent 78%)}
+.step__n{font:500 12px/1 var(--mono);letter-spacing:.14em;color:var(--ice)}
+.step__t{font-size:clamp(17px,1.4vw,21px);font-weight:600;margin:16px 0 10px;letter-spacing:.01em}
+.step__d{font-size:13px;line-height:1.85;color:var(--muted);margin:0}
+.step--mark::before{content:"";display:block;width:18px;height:1px;background:var(--ice);margin-bottom:18px}
+
+/* 图文交错章节 */
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,5vw,84px);align-items:center;width:100%;margin-top:44px}
+.split--right .split__media{order:2}
+.split--right .split__body{order:1}
+.split__media{width:100%}
+.split__body{text-align:left}
+.split__body .eyebrow{margin-bottom:14px}
+.split__body .big{font-size:clamp(30px,3.2vw,50px);text-align:left;max-width:none;margin:0 0 18px}
+.split__body .lead{margin:0}
+.split .steps{margin-top:34px;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+
+/* 场景 Tab */
+.tablist{display:flex;gap:0;border-bottom:1px solid var(--line);margin:44px 0 0;width:100%;max-width:760px}
+.tab{flex:1;padding:16px 18px;background:transparent;border:0;border-bottom:2px solid transparent;cursor:pointer;color:var(--muted);font-size:clamp(13px,1.3vw,16px);transition:color .25s,border-color .25s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ice);border-bottom-color:var(--ice)}
+.tab:focus-visible{outline:1px solid var(--ice);outline-offset:-3px}
+.panel{width:100%;padding-top:38px}
+.panel[hidden]{display:none}
+.panel__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(26px,4vw,64px);align-items:start}
+.panel__media{width:100%}
+.kv{display:grid;gap:2px}
+.kv__item{padding:16px 0;border-top:1px solid var(--line)}
+.kv__t{font-size:15px;font-weight:600;color:var(--ice);margin:0 0 6px}
+.kv__d{font-size:13px;line-height:1.85;color:var(--muted);margin:0}
+.footnote{font-size:12px;line-height:1.8;color:var(--dim);margin:26px 0 0;text-align:left;max-width:80ch}
+
+/* CTA / 页脚 */
+.cta__placeholder{margin-top:30px;font:500 12px/1.7 var(--mono);letter-spacing:.1em;color:var(--dim);border:1px dashed var(--line);padding:14px 22px}
+.footer{width:100%;margin-top:80px;padding-top:26px;border-top:1px solid var(--line);font-size:12px;line-height:1.9;color:var(--dim);text-align:center}
+
+/* 章节浮层（弹层） */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:clamp(16px,4vw,48px);visibility:hidden;opacity:0;transition:opacity .35s var(--ease),visibility .35s}
+.modal.open{visibility:visible;opacity:1}
+.modal__backdrop{position:absolute;inset:0;background:rgba(2,4,9,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+[data-theme="light"] .modal__backdrop{background:rgba(18,26,38,.42)}
+.modal__card{position:relative;width:100%;max-width:960px;max-height:88vh;overflow-y:auto;background:var(--bg-soft);border:1px solid var(--line-strong);box-shadow:var(--shadow);transform:translateY(24px) scale(.985);transition:transform .4s var(--ease)}
+.modal.open .modal__card{transform:none}
+.modal__close{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line-strong);background:var(--head-bg);cursor:pointer;font-size:18px;line-height:1;transition:border-color .25s,background .25s}
+.modal__close:hover{border-color:var(--ice);background:var(--panel)}
+.modal__panel[hidden]{display:none}
+.modal__head{padding:34px clamp(22px,3vw,42px) 0}
+.modal__kicker{font:500 11px/1.5 var(--mono);letter-spacing:.2em;color:var(--ice);margin:0}
+.modal__title{font-size:clamp(28px,3.4vw,48px);font-weight:600;letter-spacing:-.02em;margin:12px 0 0}
+.modal__body{padding:26px clamp(22px,3vw,42px) 38px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,3vw,44px);align-items:start}
+.modal__figure{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line)}
+.modal__figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.modal__desc{font-size:14px;line-height:1.95;color:var(--muted);margin:0 0 24px}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.spec{background:var(--bg-soft);padding:16px 14px}
+.spec__k{font:500 11px/1.4 var(--mono);letter-spacing:.12em;color:var(--ice);margin:0 0 8px}
+.spec__v{font-size:13px;line-height:1.6;color:var(--ink);margin:0}
+
+/* 响应式 */
+@media (max-width:1100px){
+  .rail__chapter,.rail__name{display:none}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bizgrid{gap:14px}
+}
+@media (max-width:900px){
+  .topbar{height:64px}
+  .topbar__nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:10px clamp(20px,4vw,64px) 18px;background:var(--head-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .topbar.open .topbar__nav{display:flex}
+  .topbar__nav a{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .burger{display:grid}
+  .btn--head{padding:9px 14px;font-size:12px}
+  .chapter{padding:100px 28px 72px}
+  .split{grid-template-columns:1fr;gap:34px}
+  .split--right .split__media{order:1}
+  .split--right .split__body{order:2}
+  .split--right .split__body .big,.split__body .big{text-align:center;max-width:none}
+  .panel__grid{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+  .chapter{padding:92px 24px 64px}
+  .bizgrid{grid-template-columns:1fr;max-width:520px}
+  .stats{grid-template-columns:1fr;max-width:520px}
+  .stat{padding:22px 18px}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frame{aspect-ratio:4/3}
+  .chapter--hero .frame{aspect-ratio:4/3}
+  .modal__body{grid-template-columns:1fr}
+  .rail{left:auto;right:10px;gap:0}
+  .rail__track{gap:14px;margin-left:0}
+  .rail__track::before,.rail__fill{left:5px}
+  .rail__dot{width:11px;height:11px}
+}
+@media (max-width:520px){
+  .topbar{padding:0 16px;gap:10px}
+  .brand__en{display:none}
+  .brand__bar{display:none}
+  .btn--head{display:none}
+  .chapter{padding:84px 20px 56px}
+  .big{font-size:clamp(34px,10vw,46px);margin:18px 0 14px}
+  .lead,.sub{font-size:14px}
+  .actions{margin-top:26px}
+  .steps{grid-template-columns:1fr;margin-top:34px}
+  .step{padding:18px 16px 20px}
+  .tablist{margin-top:32px}
+  .tab{padding:13px 8px;font-size:13px}
+  .specs{grid-template-columns:1fr}
+  .modal__head{padding-top:28px}
+  .rail__track{gap:12px}
+  .rail__dot i{width:4px;height:4px}
+  .footer{margin-top:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  [data-reveal]{opacity:1!important;transform:none!important}
+  [data-parallax]{transform:none!important}
+  .chapter__glow{opacity:.6!important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><div class="progress__fill" id="progressFill"></div></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top" aria-label="汉鼎算力 首页">
+    <span class="brand__cn">汉鼎<br>算力</span>
+    <span class="brand__bar"></span>
+    <span class="brand__en">HANDING COMPUTE</span>
+  </a>
+  <nav class="topbar__nav" id="topnav" aria-label="主导航">
+    <a href="#business">业务</a>
+    <a href="#machine">整机</a>
+    <a href="#deploy">部署</a>
+    <a href="#edge">边缘</a>
+    <a href="#scenario">场景</a>
+    <a href="#contact">联系</a>
+  </nav>
+  <div class="topbar__actions">
+    <a class="btn btn--primary btn--head" href="#contact">预约方案</a>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅主题" title="切换深浅主题"><span aria-hidden="true">◐</span></button>
+    <button class="icon-btn burger" id="burger" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="topnav"><span aria-hidden="true">☰</span></button>
+  </div>
+</header>
+
+<nav class="rail" aria-label="章节导航">
+  <div class="rail__chapter">CHAPTER <b id="railNum">01</b>/06</div>
+  <div class="rail__name" id="railName">业务</div>
+  <div class="rail__track">
+    <span class="rail__fill" id="railFill" aria-hidden="true"></span>
+    <a class="rail__dot active" href="#business" data-goto="business" aria-label="业务" title="业务"><i></i></a>
+    <a class="rail__dot" href="#machine" data-goto="machine" aria-label="整机" title="整机"><i></i></a>
+    <a class="rail__dot" href="#deploy" data-goto="deploy" aria-label="部署" title="部署"><i></i></a>
+    <a class="rail__dot" href="#edge" data-goto="edge" aria-label="边缘" title="边缘"><i></i></a>
+    <a class="rail__dot" href="#scenario" data-goto="scenario" aria-label="场景" title="场景"><i></i></a>
+    <a class="rail__dot" href="#contact" data-goto="contact" aria-label="联系" title="联系"><i></i></a>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- 1 Hero -->
+  <section class="chapter chapter--hero" data-chapter="business">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <p class="eyebrow" data-reveal style="--d:0">AI 算力 · 本地化落地</p>
+      <h1 class="big" data-reveal style="--d:1">把大模型算力落到每一间工作室和每一家门店</h1>
+      <p class="sub" data-reveal style="--d:2">AI 算力整机 · 本地化私有部署 · 边缘智能终端</p>
+      <p class="lead" data-reveal style="--d:3">从整机方案的选型配比、组装测试，到私有化模型部署与现场边缘设备——让客户在自己的空间里跑起 AI，而不必把数据交出去。</p>
+      <div class="actions" data-reveal style="--d:4">
+        <a class="btn btn--primary" href="#business">了解我们的业务</a>
+        <a class="btn" href="#scenario">看看落地场景</a>
+      </div>
+      <figure class="hero__figure" data-reveal style="--d:5;width:100%">
+        <div class="frame frame--px"><img src="assets/hero-rack.png" width="1536" height="1024" alt="GPU 机架主视觉" data-parallax></div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 数字带 -->
+  <section class="chapter" data-chapter="business">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <div class="rule" data-reveal style="--d:0"></div>
+      <div class="stats">
+        <div class="stat" data-reveal style="--d:1"><span class="stat__n">10 年+</span><span class="stat__slash">/</span><span class="stat__t">行业经验，跨互联网与硬件</span></div>
+        <div class="stat" data-reveal style="--d:2"><span class="stat__n">3</span><span class="stat__slash">/</span><span class="stat__t">条业务线：整机 / 部署 / 边缘</span></div>
+        <div class="stat" data-reveal style="--d:3"><span class="stat__n">4</span><span class="stat__slash">/</span><span class="stat__t">步交付流程，每一步可验收</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 定位陈述 -->
+  <section class="chapter" data-chapter="business">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <h2 class="big" data-reveal style="--d:1">我们卖的不是一台机器，而是一套能跑起来的本地算力</h2>
+      <div class="rule" data-reveal style="--d:2"></div>
+      <p class="lead" data-reveal style="--d:3">汉鼎算力专注 AI 算力的本地化落地：从整机方案的选型配比、组装测试，到私有化模型部署与现场边缘设备，让客户在自己的空间里跑起 AI，而不必把数据交出去。</p>
+    </div>
+  </section>
+
+  <!-- 4 三条业务线 -->
+  <section class="chapter" id="business" data-chapter="business">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <p class="eyebrow" data-reveal style="--d:0">01 / WHAT WE DO</p>
+      <h2 class="big" data-reveal style="--d:1">三条业务线，覆盖从一台机器到一套系统的全部环节</h2>
+      <p class="lead" data-reveal style="--d:2">点击任一业务线，查看能力细节与交付内容。</p>
+      <div class="bizgrid">
+        <button class="bizcard" type="button" data-modal="0" data-reveal style="--d:3" aria-label="算力整机，查看能力细节">
+          <span class="bizcard__img"><img src="assets/server.png" width="1536" height="1024" alt="算力整机" loading="lazy"><span class="bizcard__num">01</span></span>
+          <span class="bizcard__body"><span class="bizcard__title">算力整机</span><span class="bizcard__desc">按场景选型配比、组装、压力与老化测试，交付可直接上机的 GPU 服务器整机。</span><span class="bizcard__arrow" aria-hidden="true">↗</span></span>
+        </button>
+        <button class="bizcard" type="button" data-modal="1" data-reveal style="--d:4" aria-label="本地化部署，查看能力细节">
+          <span class="bizcard__img"><img src="assets/deploy.png" width="1536" height="1024" alt="私有化部署机房" loading="lazy"><span class="bizcard__num">02</span></span>
+          <span class="bizcard__body"><span class="bizcard__title">本地化部署</span><span class="bizcard__desc">在客户内网完成大模型与 AIGC 环境部署，数据不出本地，含环境预装与人员培训。</span><span class="bizcard__arrow" aria-hidden="true">↗</span></span>
+        </button>
+        <button class="bizcard" type="button" data-modal="2" data-reveal style="--d:5" aria-label="边缘智能终端，查看能力细节">
+          <span class="bizcard__img"><img src="assets/edge.png" width="1536" height="1024" alt="边缘智能终端小盒子" loading="lazy"><span class="bizcard__num">03</span></span>
+          <span class="bizcard__body"><span class="bizcard__title">边缘智能终端</span><span class="bizcard__desc">把推理能力下沉到门店、后厨、车间等现场，断网可用、部署轻、维护集中。</span><span class="bizcard__arrow" aria-hidden="true">↗</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 算力整机 -->
+  <section class="chapter" id="machine" data-chapter="machine">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <p class="eyebrow" data-reveal style="--d:0">02 / GPU SERVER</p>
+      <h2 class="big" data-reveal style="--d:1">算力整机：从选型到出厂，每一步都在自己车间完成</h2>
+      <p class="lead" data-reveal style="--d:2">配置清单、测试报告、验收文档成套交付，便于固定资产入库与项目申报。</p>
+      <div class="steps">
+        <div class="step" data-reveal style="--d:3"><span class="step__n">01</span><h3 class="step__t">选型配比</h3><p class="step__d">按推理还是训练、单机还是集群，定显卡型号、卡数与显存配比，不做无效堆料。</p></div>
+        <div class="step" data-reveal style="--d:4"><span class="step__n">02</span><h3 class="step__t">整机组装</h3><p class="step__d">主板、供电、散热、风道一并规划，机箱内走线与散热冗余自己把控。</p></div>
+        <div class="step" data-reveal style="--d:5"><span class="step__n">03</span><h3 class="step__t">压力老化</h3><p class="step__d">满载压力与老化测试跑透，出厂前交出测试记录，装机即可稳定运行。</p></div>
+        <div class="step" data-reveal style="--d:6"><span class="step__n">04</span><h3 class="step__t">交付文档</h3><p class="step__d">配置清单、测试报告、验收文档成套交付，便于固定资产入库与项目申报。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 本地化部署 -->
+  <section class="chapter" id="deploy" data-chapter="deploy">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <p class="eyebrow" data-reveal style="--d:0">03 / PRIVATE DEPLOY</p>
+      <h2 class="big" data-reveal style="--d:1">本地化部署：数据不出门，模型跑在自己的机房里</h2>
+      <p class="lead" data-reveal style="--d:2">面向电影、剧集、广告、设计等对素材保密要求高的团队，把生成能力放在内网。</p>
+      <div class="split">
+        <div class="split__media" data-reveal style="--d:3">
+          <figure>
+            <div class="frame frame--px"><img src="assets/deploy.png" width="1536" height="1024" alt="私有化部署机房" loading="lazy" data-parallax></div>
+            <figcaption class="figcaption">FIG. 02 — ON-PREMISE / 数据不出本地</figcaption>
+          </figure>
+        </div>
+        <div class="split__body">
+          <div class="steps">
+            <div class="step" data-reveal style="--d:4"><span class="step__n">01</span><h3 class="step__t">环境预装</h3><p class="step__d">SD、ComfyUI、视频生成、数字人与智能体框架一次性装好，开机即用。</p></div>
+            <div class="step" data-reveal style="--d:5"><span class="step__n">02</span><h3 class="step__t">模型本地化</h3><p class="step__d">千问、Deep Seek 等大模型私有部署，推理与微调都在客户自己的机器上。</p></div>
+            <div class="step" data-reveal style="--d:6"><span class="step__n">03</span><h3 class="step__t">权限与隔离</h3><p class="step__d">内网运行、账号分级，素材与模型资产不外流，符合保密与合规要求。</p></div>
+            <div class="step" data-reveal style="--d:7"><span class="step__n">04</span><h3 class="step__t">培训与运维</h3><p class="step__d">交付时做操作培训，后续提供版本更新与故障响应。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 边缘智能终端 -->
+  <section class="chapter" id="edge" data-chapter="edge">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <p class="eyebrow" data-reveal style="--d:0">04 / EDGE AI</p>
+      <h2 class="big" data-reveal style="--d:1">边缘智能终端：把 AI 推理推到业务发生的那一米</h2>
+      <p class="lead" data-reveal style="--d:2">一台小盒子，干一件事。</p>
+      <div class="split split--right">
+        <div class="split__media" data-reveal style="--d:3">
+          <figure>
+            <div class="frame frame--px"><img src="assets/edge.png" width="1536" height="1024" alt="边缘智能终端小盒子" loading="lazy" data-parallax></div>
+            <figcaption class="figcaption">FIG. 03 — EDGE BOX / 部署轻 · 维护集中</figcaption>
+          </figure>
+        </div>
+        <div class="split__body">
+          <div class="steps">
+            <div class="step step--mark" data-reveal style="--d:4"><h3 class="step__t">本地推理</h3><p class="step__d">画面与数据就地处理，不上云、不占带宽。</p></div>
+            <div class="step step--mark" data-reveal style="--d:5"><h3 class="step__t">断网可用</h3><p class="step__d">网络中断仍能维持核心识别与分析。</p></div>
+            <div class="step step--mark" data-reveal style="--d:6"><h3 class="step__t">即插即用</h3><p class="step__d">接入现有摄像头与门店网络，不改原有系统。</p></div>
+            <div class="step step--mark" data-reveal style="--d:7"><h3 class="step__t">集中管理</h3><p class="step__d">多门店统一配置与升级，运维成本可控。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 应用场景 -->
+  <section class="chapter" id="scenario" data-chapter="scenario">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <p class="eyebrow" data-reveal style="--d:0">05 / SCENARIOS</p>
+      <h2 class="big" data-reveal style="--d:1">从工作室到门店车间，先把一个场景做透</h2>
+      <p class="lead" data-reveal style="--d:2">同样的落地逻辑：先选 1 家试点门店或 1 条产线部署验证，达标后再批量铺开。</p>
+
+      <div class="tablist" role="tablist" aria-label="应用场景" data-reveal style="--d:3">
+        <button class="tab" type="button" role="tab" id="tab0" aria-controls="panel0" aria-selected="true" tabindex="0">AI 工作室与漫剧团队</button>
+        <button class="tab" type="button" role="tab" id="tab1" aria-controls="panel1" aria-selected="false" tabindex="-1">零售 · 餐饮 · 工厂</button>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel0" aria-labelledby="tab0" tabindex="0">
+        <div class="panel__grid">
+          <div class="panel__media">
+            <figure>
+              <div class="frame frame--px"><img src="assets/studio.png" width="1536" height="1024" alt="AI 创作工作室" loading="lazy" data-parallax></div>
+              <figcaption class="figcaption">FIG. 04 — AI STUDIO / 产能瓶颈从算力挪开</figcaption>
+            </figure>
+          </div>
+          <div class="kv">
+            <div class="kv__item"><p class="kv__t">常见卡点</p><p class="kv__d">出图排队、批量视频渲染慢、多项目并行时机器不够用。</p></div>
+            <div class="kv__item"><p class="kv__t">我们的做法</p><p class="kv__d">按出图量、视频时长与并发数定卡数与显存，双卡起步、按需扩展。</p></div>
+            <div class="kv__item"><p class="kv__t">交付内容</p><p class="kv__d">整机 + 环境预装 + 素材盘规划 + 团队上手培训，接上就能开工。</p></div>
+            <div class="kv__item"><p class="kv__t">带来的变化</p><p class="kv__d">单人产出提升、交付周期缩短，团队规模扩张不再靠堆人。</p></div>
+          </div>
+        </div>
+        <p class="footnote">产出提升幅度取决于原有用机方式与项目类型，按实际工况评估后再定机型。</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="panel1" aria-labelledby="tab1" tabindex="0" hidden>
+        <div class="panel__grid" style="grid-template-columns:1fr">
+          <div class="kv">
+            <div class="kv__item"><p class="kv__t">零售门店</p><p class="kv__d">客流统计、货架与陈列识别、异常行为提醒，替代人工盯屏。</p></div>
+            <div class="kv__item"><p class="kv__t">餐饮门店</p><p class="kv__d">后厨规范识别、出餐口核对、门店巡检，总部统一看数据。</p></div>
+            <div class="kv__item"><p class="kv__t">工厂车间</p><p class="kv__d">工位与产线状态识别、安全帽与区域越界告警、质检辅助。</p></div>
+          </div>
+        </div>
+        <p class="footnote">先选 1 家试点门店或 1 条产线部署验证，确认识别准确率与现场条件达标后，再批量铺开，避免一次性投入后返工。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 交付流程 -->
+  <section class="chapter" data-chapter="contact">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <p class="eyebrow" data-reveal style="--d:0">06 / DELIVERY</p>
+      <h2 class="big" data-reveal style="--d:1">交付流程：四步走完，从需求到稳定运行</h2>
+      <p class="lead" data-reveal style="--d:2">每一步都有可验收的交付物，不靠口头承诺。</p>
+      <div class="steps">
+        <div class="step" data-reveal style="--d:3"><span class="step__n">01</span><h3 class="step__t">需求诊断</h3><p class="step__d">看场景与数据量，判断推理还是微调、单机还是集群。</p></div>
+        <div class="step" data-reveal style="--d:4"><span class="step__n">02</span><h3 class="step__t">方案与配置</h3><p class="step__d">出配置清单与预算区间，明确显卡、内存、存储与网络。</p></div>
+        <div class="step" data-reveal style="--d:5"><span class="step__n">03</span><h3 class="step__t">组装与测试</h3><p class="step__d">整机组装、环境预装、满载压力与老化测试，出具报告。</p></div>
+        <div class="step" data-reveal style="--d:6"><span class="step__n">04</span><h3 class="step__t">部署与培训</h3><p class="step__d">现场上架、模型部署、人员操作培训，进入维保。</p></div>
+      </div>
+      <p class="footnote" data-reveal style="text-align:center;--d:7">配置清单、测试报告、验收文档与培训记录，随机器一起交付，便于内部立项与固定资产入库。</p>
+    </div>
+  </section>
+
+  <!-- 10 CTA + 页脚 -->
+  <section class="chapter" id="contact" data-chapter="contact">
+    <div class="chapter__glow"></div>
+    <div class="chapter__inner">
+      <div class="rule" data-reveal style="--d:0"></div>
+      <h2 class="big" data-reveal style="--d:1">先聊场景，再定配置</h2>
+      <p class="lead" data-reveal style="--d:2">把您要跑的业务、数据量和预算说清楚，我们出一份可执行的配置方案与交付计划。</p>
+      <div class="actions" data-reveal style="--d:3">
+        <a class="btn btn--primary" href="mailto:hello@example.com?subject=汉鼎算力%20%E5%92%A8%E8%AF%A2">预约方案咨询</a>
+      </div>
+      <div class="cta__placeholder" data-reveal style="--d:4">[ 联系方式占位 · 待替换为真实邮箱 / 电话 / 地址 ]</div>
+      <footer class="footer" data-reveal style="--d:5">汉鼎算力 / 上海汉鼎昇华科技服务有限公司 · 算力整机 / 本地化部署 / 边缘智能</footer>
+    </div>
+  </section>
+
+</main>
+
+<!-- 章节浮层：业务线能力细节 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle0">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card" role="document">
+    <button class="modal__close" type="button" data-close aria-label="关闭">✕</button>
+
+    <div class="modal__panel" data-panel="0">
+      <div class="modal__head"><p class="modal__kicker">01 / GPU SERVER</p><h2 class="modal__title" id="modalTitle0">算力整机</h2></div>
+      <div class="modal__body">
+        <div class="modal__figure"><img src="assets/server.png" width="1536" height="1024" alt="算力整机" loading="lazy"></div>
+        <div>
+          <p class="modal__desc">按场景选型配比、组装、压力与老化测试，交付可直接上机的 GPU 服务器整机。从选型到出厂，每一步都在自己车间完成。</p>
+          <div class="specs">
+            <div class="spec"><p class="spec__k">选型</p><p class="spec__v">按推理/训练定卡</p></div>
+            <div class="spec"><p class="spec__k">组装</p><p class="spec__v">风道与走线把控</p></div>
+            <div class="spec"><p class="spec__k">测试</p><p class="spec__v">满载压力老化</p></div>
+            <div class="spec"><p class="spec__k">交付</p><p class="spec__v">配置清单+测试报告</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal__panel" data-panel="1" hidden>
+      <div class="modal__head"><p class="modal__kicker">02 / PRIVATE DEPLOY</p><h2 class="modal__title" id="modalTitle1">本地化部署</h2></div>
+      <div class="modal__body">
+        <div class="modal__figure"><img src="assets/deploy.png" width="1536" height="1024" alt="私有化部署机房" loading="lazy"></div>
+        <div>
+          <p class="modal__desc">在客户内网完成大模型与 AIGC 环境部署，数据不出本地，含环境预装与人员培训。面向电影、剧集、广告、设计等对素材保密要求高的团队。</p>
+          <div class="specs">
+            <div class="spec"><p class="spec__k">环境</p><p class="spec__v">SD / ComfyUI 预装</p></div>
+            <div class="spec"><p class="spec__k">模型</p><p class="spec__v">千问 / DeepSeek</p></div>
+            <div class="spec"><p class="spec__k">隔离</p><p class="spec__v">账号分级</p></div>
+            <div class="spec"><p class="spec__k">运维</p><p class="spec__v">版本更新与响应</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal__panel" data-panel="2" hidden>
+      <div class="modal__head"><p class="modal__kicker">03 / EDGE AI</p><h2 class="modal__title" id="modalTitle2">边缘智能终端</h2></div>
+      <div class="modal__body">
+        <div class="modal__figure"><img src="assets/edge.png" width="1536" height="1024" alt="边缘智能终端小盒子" loading="lazy"></div>
+        <div>
+          <p class="modal__desc">把推理能力下沉到门店、后厨、车间等现场，断网可用、部署轻、维护集中。一台小盒子，干一件事。</p>
+          <div class="specs">
+            <div class="spec"><p class="spec__k">推理</p><p class="spec__v">就地处理</p></div>
+            <div class="spec"><p class="spec__k">网络</p><p class="spec__v">断网可用</p></div>
+            <div class="spec"><p class="spec__k">接入</p><p class="spec__v">不改原有系统</p></div>
+            <div class="spec"><p class="spec__k">运维</p><p class="spec__v">多门店集中管理</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 主题 ---------- */
+  var THEME_KEY = 'v2-theme-scroll';
+  var themeToggle = document.getElementById('themeToggle');
+  function applyTheme(value) {
+    root.setAttribute('data-theme', value);
+    themeToggle.setAttribute('aria-label', value === 'dark' ? '切换到浅色主题' : '切换到深色主题');
+  }
+  try {
+    var saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') applyTheme(saved);
+  } catch (e) {}
+  themeToggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  });
+
+  /* ---------- 移动端菜单 ---------- */
+  var topbar = document.getElementById('topbar');
+  var burger = document.getElementById('burger');
+  burger.addEventListener('click', function () {
+    var open = topbar.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+  });
+  document.getElementById('topnav').addEventListener('click', function (e) {
+    if (e.target.tagName === 'A') {
+      topbar.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', '打开菜单');
+    }
+  });
+
+  /* ---------- 章节导航 ---------- */
+  var chapters = {
+    business: { n: '01', name: '业务' },
+    machine: { n: '02', name: '整机' },
+    deploy: { n: '03', name: '部署' },
+    edge: { n: '04', name: '边缘' },
+    scenario: { n: '05', name: '场景' },
+    contact: { n: '06', name: '联系' }
+  };
+  var railNum = document.getElementById('railNum');
+  var railName = document.getElementById('railName');
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.rail__dot'));
+  function setChapter(key) {
+    var c = chapters[key];
+    if (!c) return;
+    railNum.textContent = c.n;
+    railName.textContent = c.name;
+    dots.forEach(function (d) {
+      var active = d.getAttribute('data-goto') === key;
+      d.classList.toggle('active', active);
+      if (active) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+  }
+
+  /* ---------- 滚动进度 + 克制视差 ---------- */
+  var progressFill = document.getElementById('progressFill');
+  var railFill = document.getElementById('railFill');
+  var parallaxEls = reduceMotion ? [] : Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  var ticking = false;
+  function onScrollFrame() {
+    var st = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, st / max)) : 0;
+    progressFill.style.width = (p * 100).toFixed(2) + '%';
+    railFill.style.height = (p * 100).toFixed(2) + '%';
+    var vh = window.innerHeight;
+    parallaxEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      var ratio = (r.top + r.height / 2 - vh / 2) / vh;
+      var y = Math.max(-40, Math.min(40, ratio * -40));
+      el.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+    });
+    ticking = false;
+  }
+  function requestTick() {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(onScrollFrame); }
+  }
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick, { passive: true });
+  onScrollFrame();
+
+  /* ---------- 进入动画 ---------- */
+  var revealTargets = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+  var chapterEls = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var revealObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    revealTargets.forEach(function (el) { revealObs.observe(el); });
+
+    var chapterObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) entry.target.classList.add('in');
+      });
+    }, { threshold: 0.12 });
+    chapterEls.forEach(function (el) { chapterObs.observe(el); });
+
+    var activeObs = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (e) { return e.isIntersecting; });
+      if (visible.length) {
+        visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+        setChapter(visible[0].target.getAttribute('data-chapter'));
+      }
+    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+    chapterEls.forEach(function (el) { activeObs.observe(el); });
+  } else {
+    revealTargets.forEach(function (el) { el.classList.add('in'); });
+    chapterEls.forEach(function (el) { el.classList.add('in'); });
+    if ('IntersectionObserver' in window) {
+      var fallbackObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setChapter(entry.target.getAttribute('data-chapter'));
+        });
+      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+      chapterEls.forEach(function (el) { fallbackObs.observe(el); });
+    }
+  }
+
+  /* ---------- 章节浮层 ---------- */
+  var modal = document.getElementById('modal');
+  var modalCard = modal.querySelector('.modal__card');
+  var panels = Array.prototype.slice.call(modal.querySelectorAll('.modal__panel'));
+  var closeBtn = modal.querySelector('.modal__close');
+  var lastFocused = null;
+  function openModal(index) {
+    lastFocused = document.activeElement;
+    panels.forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== String(index); });
+    modal.setAttribute('aria-labelledby', 'modalTitle' + index);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function closeModal() {
+    if (!modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+  }
+  document.querySelectorAll('[data-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openModal(btn.getAttribute('data-modal')); });
+  });
+  modal.addEventListener('click', function (e) {
+    if (e.target.hasAttribute('data-close')) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    var focusables = Array.prototype.slice.call(modalCard.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+      .filter(function (el) { return el.offsetParent !== null; });
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!modalCard.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  });
+
+  /* ---------- 场景 Tab ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function selectTab(index, focus) {
+    tabs.forEach(function (tab, i) {
+      var selected = i === index;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.tabIndex = selected ? 0 : -1;
+      var panel = document.getElementById(tab.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !selected;
+    });
+    if (focus) tabs[index].focus();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { selectTab(i, false); });
+    tab.addEventListener('keydown', function (e) {
+      var target = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') target = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') target = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') target = 0;
+      else if (e.key === 'End') target = tabs.length - 1;
+      if (target !== null) { e.preventDefault(); selectTab(target, true); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
